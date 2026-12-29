@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 const collections = [
-  { name: 'Dumplings', art: '🥟', characters: ['Blue Dumpling','Pink Dumpling','White Dumpling','Green Dumpling','Orange Dumpling','Purple Dumpling','Little Sleepy Dumpling','Smiley Dumpling','Choco Dumpling','Strawberry Dumpling','Football Dumpling','Glitter Dumpling','Galaxy Dumpling','Matcha Dumpling','Bubblegum Dumpling','Crystal Dumpling','Rainbow Dumpling','Golden Dumpling','Diamond Dumpling','Cosmic Dumpling'] },
-  { name: 'Squishies', art: '🧸', characters: ['Butter Stick','Cheese Cube','Peanut','Puppy Paw','Football','Strawberry Squishy','Watermelon Squishy','Rainbow Ball','Blue NeeDoh','Pink NeeDoh','Glow-in-the-dark Ball','Glitter Heart','Axolotl Squishy','Capybara Squishy','Mochi Cat','Cloud Squishy','Giant NeeDoh','Golden Butter','Diamond Paw','Rainbow Galaxy Squishy'] },
-  { name: 'Character Cards', art: '🎴', characters: ['Pikachu','Eevee','Squirtle','Charmander','Cinnamoroll','Kuromi','Hello Kitty','Doraemon','Rumi','Zoey','Mira','Jinu','Mew','Snorlax','Minecraft Character','Derpy','Mewtwo','Lucario','Messi','Golden Rumi'] },
+  { name: 'Dumplings', art: '🥟', characters: ['Dumpling Azul','Dumpling Rosa','Dumpling Blanco','Dumpling Verde','Dumpling Naranja','Dumpling Morado','Dumpling Dormilón','Dumpling Sonriente','Dumpling Chocolate','Dumpling Fresa','Dumpling Sésamo Negro','Dumpling Purpurina','Dumpling Galaxia','Dumpling Matcha','Dumpling Chicle','Dumpling Cristal','Dumpling Arcoíris','Dumpling Dorado','Dumpling Diamante','Dumpling Cósmico'] },
+  { name: 'Squishies', art: '🧸', characters: ['Barrita de Mantequilla','Cubito de Queso','Cacahuete','Huella de Perrito','Balón de Fútbol','Fresa','Sandía','Bola Arcoíris','NeeDoh Azul','NeeDoh Rosa','Bola Luminosa','Corazón de Purpurina','Ajolote','Capibara','Gato Mochi','Nube','NeeDoh Gigante','Mantequilla Dorada','Huella de Diamante','Squishy Galaxia Arcoíris'] },
+  { name: 'Capibaras', art: '🍊', characters: ['Capibara Naranja','Capibara Fresa','Capibara Moderna','Capibara Dormilona','Capibara Patito','Capibara Chef','Capibara Flor','Capibara Vaquera','Capibara Sandía','Capibara Piscinera','Capibara Conejita','Capibara Espacial','Capibara Hada','Capibara Ninja','Capibara Burbujas','Capibara Sirena','Capibara Dorada','Capibara Arcoíris','Capibara Diamante','Capibara Galaxia'] },
 ]
+const prizeKey = (collection: number, index: number) => `${collection === 2 ? 'capibara' : collection}-${index}`
 const rarities = [
   { name: 'Normal', color: '#357868', bg: '#e7f3ec', icon: '●', count: 10 },
   { name: 'Raro', color: '#315e9b', bg: '#e8f0fd', icon: '◆', count: 6 },
@@ -18,10 +19,11 @@ const presets = [
   { name: 'En parejas', help: 'Voz de conversación', limit: 65 },
 ]
 const backgrounds = [
-  { name: 'Lavanda', color: '#eee8fa', light: '#faf7ff', dark: '#ded1f0' },
-  { name: 'Menta', color: '#e2f0e7', light: '#f4fbf5', dark: '#cde3d7' },
-  { name: 'Durazno', color: '#f7e8de', light: '#fff7ef', dark: '#edd7c9' },
-  { name: 'Nube', color: '#e7eef9', light: '#f4f9ff', dark: '#d2e1f4' },
+  { name: 'Lavanda', color: '#eee8fa', light: '#faf7ff', dark: '#ded1f0', night: '#201333' },
+  { name: 'Menta', color: '#e2f0e7', light: '#f4fbf5', dark: '#cde3d7', night: '#102c28' },
+  { name: 'Melocotón', color: '#f7e8de', light: '#fff7ef', dark: '#edd7c9', night: '#361d27' },
+  { name: 'Nube', color: '#e7eef9', light: '#f4f9ff', dark: '#d2e1f4', night: '#15243e' },
+  { name: 'Vainilla', color: '#f8efd9', light: '#fffaf1', dark: '#ebdbb4', night: '#312318' },
 ]
 const paths: Record<string, string> = {
   sound: 'M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m2.8-9a8 8 0 0 1 0 12',
@@ -39,7 +41,8 @@ const paths: Record<string, string> = {
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
   spark: 'M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z',
   lock: 'M6 10h12v11H6zM9 10V7a3 3 0 0 1 6 0v3m-3 4v3',
-  close: 'm6 6 12 12M18 6 6 18', arrow: 'm9 5 7 7-7 7',
+  close: 'm6 6 12 12M18 6 6 18', arrow: 'm9 5 7 7-7 7', back: 'M20 12H4m7-7-7 7 7 7',
+  landscape: 'M3 4h18v16H3zM3 17l6-6 4 4 2-2 6 6m-4-9h.01',
   gift: 'M4 10h16v11H4zm-1-5h18v5H3zm9 0v16m0-16C9 5 6 5 6 3s4-2 6 2Zm0 0c3 0 6 0 6-2s-4-2-6 2Z',
 }
 
@@ -51,7 +54,32 @@ function Logo() {
   return <svg aria-hidden="true" viewBox="0 0 46 46" className="size-11"><rect width="46" height="46" rx="14" fill="#e9def6"/><path d="M9 29c0-3 3-5 5-8 2-5 5-8 9-8s7 3 9 8c2 3 5 5 5 8 0 6-28 6-28 0Z" fill="#fff7ed" stroke="#6d4c9a" strokeWidth="1.6"/><path d="M17 21c2-1 2-4 3-5m2 5c2-2 2-5 2-6m3 6c1-2 0-4 0-5" stroke="#b59ad5" strokeWidth="1.4" strokeLinecap="round"/><circle cx="19" cy="27" r="1.2" fill="#493365"/><circle cx="27" cy="27" r="1.2" fill="#493365"/><path d="M21.5 28.5q1.5 2 3 0" fill="none" stroke="#493365" strokeLinecap="round"/><path d="M34 8v7m-3.5-3.5h7" stroke="#9672c2" strokeLinecap="round" strokeWidth="1.5"/></svg>
 }
 
-function BoxArt({ ready, cracked, sad }: { ready: boolean; cracked: boolean; sad: boolean }) {
+function BambooBasket({ lifted, sad, id }: { lifted: boolean; sad: boolean; id: string }) {
+  return <g strokeLinejoin="round">
+    <defs>
+      <linearGradient id={`${id}bamboo`}><stop stopColor="#ab6b3d"/><stop offset=".22" stopColor="#e9b87a"/><stop offset=".52" stopColor="#f5d39d"/><stop offset="1" stopColor="#ad7145"/></linearGradient>
+      <linearGradient id={`${id}lid`} x2="0" y2="1"><stop stopColor="#ffeecc"/><stop offset="1" stopColor="#e6b77c"/></linearGradient>
+      <pattern id={`${id}weave`} width="16" height="16" patternTransform="rotate(-27)" patternUnits="userSpaceOnUse"><path d="M0 4h8v8h8M4 0v4m8 0v8m-8 0v4" fill="none" stroke="#9d6136" strokeWidth="2" opacity=".43"/><path d="M0 6h8m0 8h8" stroke="#fff4d6" strokeWidth="1.8" opacity=".8"/></pattern>
+    </defs>
+    <path d="M181 175h258l-8 61c-7 53-235 53-242 0Z" fill={`url(#${id}bamboo)`} stroke="#895232" strokeWidth="2.5"/>
+    <path d="M185 200c19 49 228 49 250 0m-247 25c18 47 224 47 244 0m-241 15c30 43 206 43 238 0" fill="none" stroke="#996239" strokeOpacity=".65" strokeWidth="2.3"/>
+    <path d="M196 220c20 26 80 32 114 32s94-6 114-32" fill="none" stroke="#ffedca" strokeOpacity=".7" strokeWidth="2"/>
+    <ellipse cx="310" cy="177" rx="130" ry="47" fill="#744626" stroke="#8d5631" strokeWidth="2"/>
+    {lifted && <ellipse cx="310" cy="174" rx="105" ry="31" fill="#fbd887" className="motion-safe:animate-[halo_1s_ease-in-out_infinite]"/>}
+    <g transform={lifted ? 'translate(-9 -52) rotate(-13 310 139)' : undefined}>
+      <path d="M173 143h274v28c0 27-61 49-137 49s-137-22-137-49Z" fill={`url(#${id}bamboo)`} stroke="#895232" strokeWidth="2.5"/>
+      <path d="M174 158c12 27 66 48 136 48s123-21 136-48" fill="none" stroke="#99613d" strokeWidth="2" opacity=".72"/>
+      <ellipse cx="310" cy="142" rx="137" ry="49" fill={`url(#${id}lid)`} stroke="#935c36" strokeWidth="2.6"/>
+      <ellipse cx="310" cy="142" rx="122" ry="40" fill={`url(#${id}weave)`} stroke="#b58251" strokeWidth="2"/>
+      <ellipse cx="310" cy="142" rx="130" ry="45" fill="none" stroke="#fff2cf" strokeWidth="1.8"/>
+      <path d="M294 139q0-20 16-20t16 20" fill="none" stroke="#945b35" strokeWidth="10" strokeLinecap="round"/><path d="M294 137q0-20 16-20t16 20" fill="none" stroke="#f1c284" strokeWidth="6" strokeLinecap="round"/>
+    </g>
+    <g stroke="#5b372d" strokeWidth="3" strokeLinecap="round" fill="none"><path d={sad ? 'm289 235 4 3m33 0 4-3m-25 13q5-6 10 0' : 'M291 232v4m38-4v4m-25 4q6 7 12 0'}/></g>
+    <path d="M282 239h5m46 0h5" stroke="#b85752" strokeWidth="3" strokeLinecap="round"/>
+  </g>
+}
+
+function BoxArt({ ready, cracked, sad, urgent = false, bamboo = false }: { ready: boolean; cracked: boolean; sad: boolean; urgent?: boolean; bamboo?: boolean }) {
   const id = useId()
   const fill = (key: string) => `url(#${id}${key})`
   return <svg aria-hidden="true" viewBox="0 0 620 320" className="h-full w-full overflow-visible">
@@ -77,7 +105,8 @@ function BoxArt({ ready, cracked, sad }: { ready: boolean; cracked: boolean; sad
       <path d="M194 57q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9Zm246 77q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9ZM122 173q0 8-8 8 8 0 8 8 0-8 8-8-8 0-8-8Z" fill="#e8bc7d"/>
       <circle cx="180" cy="155" r="3" fill="#bda8d7"/><circle cx="434" cy="56" r="3" fill="#cdb9e5"/><circle cx="502" cy="126" r="3" fill="#dec691"/><circle cx="105" cy="133" r="2.5" fill="#c6b0de"/>
     </g>
-    <g className={`origin-center ${cracked ? 'motion-safe:animate-[rattle_.48s_ease-in-out_infinite]' : ready ? 'motion-safe:animate-[drift_2s_ease-in-out_infinite]' : 'motion-safe:animate-[drift_6s_ease-in-out_infinite]'}`} strokeLinejoin="round">
+    <g className={`origin-center ${urgent || cracked ? 'motion-safe:animate-[rattle_.42s_ease-in-out_infinite]' : ready ? 'motion-safe:animate-[drift_2s_ease-in-out_infinite]' : 'motion-safe:animate-[drift_6s_ease-in-out_infinite]'}`} strokeLinejoin="round">
+      {bamboo ? <BambooBasket lifted={cracked} sad={sad} id={id}/> : <>
       <path d="M211 152 321 173 413 137 408 233q0 6-6 9l-79 34q-6 3-13 1l-90-20q-6-2-6-9Z" fill={fill('f')} stroke="#8c71ba" strokeWidth="2"/>
       <path d="m319 174 94-37-5 96q0 6-6 9l-79 34q-3 1-5 1Z" fill={fill('s')}/>
       <path d="M215 168l104 24 93-39-1 13-92 39-104-26Z" fill="#674793" opacity=".22"/>
@@ -98,13 +127,31 @@ function BoxArt({ ready, cracked, sad }: { ready: boolean; cracked: boolean; sad
       <path d="M278 220q0 7-6 7 6 0 6 7 0-7 6-7-6 0-6-7Z" fill="#8864b6"/>
       <g stroke="#534078" strokeWidth="2.4" strokeLinecap="round" fill="none"><path d={sad ? 'm237 215 3 3m9 1 3-2m-10 11q3-4 6 0' : 'M237 216v3m13 0v3m-9 1q2 4 5 1'}/></g>
       <path d="m231 222 4 1m18 3 4 1" stroke="#efb1c6" strokeWidth="3" strokeLinecap="round"/>
+      </>}
     </g>
   </svg>
 }
 
 const dumplingColors = ['#a7cafa','#f5aabf','#fff7e8','#b6dfb5','#ffd09b','#cab3ee','#d7caf7','#ffe091','#ce9a86','#fa9bb3','#ceab8d','#f3bbe7','#8d88ce','#adc786','#ffaed5','#aee6f0','#f2a8cc','#f8cd71','#b4e5f8','#8c79cc']
 const squishyArt = ['🧈','🧀','🥜','🐾','⚽','🍓','🍉','🌈','🔵','🩷','🟢','💖','🦎','🐹','🐱','☁️','🔮','🧈','💎','🌌']
-const cardArt = ['⚡','🦊','🐢','🔥','☁️','🖤','🎀','🔔','🎤','🎧','🎶','🎵','🌸','💤','🟩','🐯','🔮','🐺','⚽','👑']
+const capyAccessories = ['🍊','🍓','🕶️','💤','🐤','🥄','🌼','🤠','🍉','🛟','🐰','🪐','🪄','🥷','🫧','🐚','👑','🌈','💎','🌌']
+
+function CapyArt({ index, dance, id }: { index: number; dance: boolean; id: string }) {
+  const fur = ['#c3855b', '#c48676', '#ad7856', '#bc8869', '#bb7d53', '#be845c', '#b57c59', '#a9744e', '#be855b', '#ae7659', '#bb8877', '#9186bf', '#c48ead', '#76718f', '#86b1c5', '#70b7ad', '#e3ae51', '#bca2d6', '#97cee2', '#6e619c'][index]
+  return <g strokeLinejoin="round">
+    <defs><linearGradient id={`${id}fur`} x2="0" y2="1"><stop stopColor="#f5cfaa"/><stop offset="1" stopColor={fur}/></linearGradient></defs>
+    <path d="M39 77q-6-9-4-27c2-17 19-26 38-24 9 1 16 7 20 13 21 0 38 12 39 37 1 19-16 24-46 24-31 0-46-6-47-23Z" fill={`url(#${id}fur)`} stroke="#67473f" strokeWidth="2.4"/>
+    <path d="M82 30q-2-16-12-16-8 0-7 13m-14 9q-10-11-15-5-4 5 2 12" fill={fur} stroke="#67473f" strokeWidth="2.4" strokeLinecap="round"/>
+    <path d="M31 54q17-5 33 4c9 8 8 26-4 29-15 4-35-3-37-12-2-9 1-18 8-21Z" fill="#e6ad89" stroke="#785046" strokeWidth="2"/>
+    <path d="M33 64q5-4 11 0-3 7-6 7t-5-7Z" fill="#654044"/><path d="M38 71q3 6 9 3" fill="none" stroke="#654044" strokeWidth="2" strokeLinecap="round"/>
+    <path d={index === 3 ? 'M54 48q4 4 8 0m12 0q4 4 8 0' : 'M57 46v3m21-1v3'} fill="none" stroke="#523638" strokeWidth="3.4" strokeLinecap="round"/>
+    <ellipse cx="74" cy="59" rx="6" ry="3" fill="#df8d88"/>
+    <path d="M88 87q-6 10 0 14h10m17-11q-4 8 3 11h7" fill={fur} stroke="#67473f" strokeWidth="2.4" strokeLinecap="round"/>
+    <path d="M102 80q13 3 20-8 3-3 6 0 2 8-9 15" fill="none" stroke="#67473f" strokeWidth="4.5" strokeLinecap="round" className={dance ? 'origin-[101px_81px] motion-safe:animate-[wave_.48s_ease-in-out_infinite_alternate]' : ''}/>
+    {index >= 16 && <path d="M114 52q0 7-7 7 7 0 7 7 0-7 7-7-7 0-7-7Z" fill="#fff7d2"/>}
+    <text x={index === 2 ? 75 : 91} y={index === 2 ? 53 : 32} textAnchor="middle" fontSize={index === 2 ? 23 : 28}>{capyAccessories[index]}</text>
+  </g>
+}
 
 function PrizeArt({ collection, index, locked = false, dance = false }: { collection: number; index: number; locked?: boolean; dance?: boolean }) {
   const id = useId()
@@ -122,13 +169,13 @@ function PrizeArt({ collection, index, locked = false, dance = false }: { collec
         <path d="M75 76q5 7 10 0" stroke="#38274d" strokeWidth="2.4" strokeLinecap="round" fill="none"/>
         {index >= 11 && <g fill="#fff8e3"><path d="M112 31q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9Zm-63 23q0 6-6 6 6 0 6 6 0-6 6-6-6 0-6-6Z"/><circle cx="99" cy="55" r="2.6"/><circle cx="119" cy="67" r="2.5"/></g>}
         {index === 9 && <g><path d="M75 23q-9-11-18-7 0 9 18 11m1-2q5-13 17-13 1 9-17 15" fill="#689d64"/><path d="M65 33l2 3m26 2 2 3m-41 7 2 3" stroke="#fff1b5" strokeWidth="2.8" strokeLinecap="round"/></g>}
-        {index === 10 && <path d="m79 26 7 6-3 9h-9l-3-9z" fill="#634a5b" stroke="#fff5d8" strokeWidth="2"/>}
+        {index === 10 && <path d="m74 36 2 3m14-5-1 4m-26 8 1 3m29-4 3 2m7 3-2 3" stroke="#544454" strokeWidth="3.2" strokeLinecap="round"/>}
         {index === 16 && <path d="M39 84q40 16 82 0" stroke="#fcce75" strokeWidth="4" fill="none" />}
         {index >= 17 && <path d="m72 16 8-8 8 8-8 9z" fill={index === 17 ? '#ffe799' : '#d5fbff'} stroke="#8e6ead" strokeWidth="1.4"/>}
       </>}
-    </g> : <>
-      {collection === 2 ? <g transform="rotate(-7 80 62)"><rect x="46" y="16" width="69" height="88" rx="12" fill={`url(#${id})`} stroke="#735995" strokeWidth="2.5"/><rect x="52" y="22" width="57" height="64" rx="8" fill="#fff8ed" opacity=".7"/><path d="M66 94h28" stroke="#735995" strokeWidth="2" strokeLinecap="round"/></g> : <path d="M34 72c0-27 19-49 46-49s46 22 46 49c0 20-18 29-46 29s-46-9-46-29Z" fill={`url(#${id})`} stroke="#9073ac" strokeWidth="2.5"/>}
-      <text x="80" y={collection === 2 ? 65 : 77} textAnchor="middle" fontSize={collection === 2 ? 30 : 45}>{(collection === 1 ? squishyArt : cardArt)[index]}</text>
+    </g> : collection === 2 ? <CapyArt index={index} dance={dance} id={id}/> : <>
+      <path d="M34 72c0-27 19-49 46-49s46 22 46 49c0 20-18 29-46 29s-46-9-46-29Z" fill={`url(#${id})`} stroke="#9073ac" strokeWidth="2.5"/>
+      <text x="80" y="77" textAnchor="middle" fontSize="45">{squishyArt[index]}</text>
     </>}
   </svg>
 }
@@ -136,6 +183,26 @@ function PrizeArt({ collection, index, locked = false, dance = false }: { collec
 const card = 'rounded-[26px] border border-[#eae3ef] bg-white shadow-[0_3px_0_#ece5ef66]'
 const softButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e9e0f0] bg-white px-3 font-bold text-[#594568] transition hover:bg-[#f4edf8] disabled:cursor-not-allowed disabled:text-[#796b85]'
 const primary = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#286653] px-4 font-bold text-white shadow-[0_3px_0_#1f4e40] transition hover:bg-[#205846] active:translate-y-0.5 active:shadow-none'
+
+function CollectionChoice({ selected, onChoose }: { selected: number; onChoose: (value: number) => void }) {
+  return <div role="group" aria-label="Colecciones" className="flex flex-wrap gap-2">
+    {collections.map((item, i) => <button key={item.name} aria-pressed={selected === i} onClick={() => onChoose(i)} className={`min-h-11 rounded-xl border px-3 text-sm font-extrabold sm:px-4 ${selected === i ? 'border-[#cdb8e4] bg-[#efe6f8] text-[#634185]' : 'border-[#ede7ef] bg-white text-[#65566e] hover:bg-[#f8f3fa]'}`}><span aria-hidden="true" className="mr-1.5">{item.art}</span>{item.name}</button>)}
+  </div>
+}
+
+function ShelfPrize({ collection, index, name, count }: { collection: number; index: number; name: string; count: number }) {
+  const [hop, setHop] = useState(0)
+  const [jumping, setJumping] = useState(false)
+  const tier = rarities[tierOf(index)]
+  const contents = <>
+    <div className="absolute top-2.5 right-2.5 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-[#705b82]">{count ? `×${count}` : <Icon name="lock" size={14}/>}</div>
+    {count ? <div className="h-23 w-full max-w-[122px]" key={hop}><div onAnimationEnd={() => setJumping(false)} className={`size-full ${jumping ? 'motion-safe:animate-[shelf-hop_.76s_ease_both]' : ''}`}><PrizeArt collection={collection} index={index}/></div></div> : <div aria-hidden="true" className="grid h-23 place-items-center"><span className="grid size-12 place-items-center rounded-full border border-dashed border-[#c5b2d5] bg-[#eee6f5] font-display text-2xl font-extrabold text-[#755c89]">?</span></div>}
+    <span className="mb-1.5 text-sm font-extrabold leading-tight">{count ? name : 'Por descubrir'}</span>
+    <span className="mt-auto rounded-full px-2 py-0.5 text-xs font-bold" style={{ color: tier.color, background: tier.bg }}>{tier.icon} {tier.name}</span>
+  </>
+  const tile = 'relative flex min-h-[150px] min-w-0 flex-col items-center rounded-t-2xl rounded-b-md border border-[#e8deee] bg-gradient-to-b from-white to-[#f6eff8] px-2 py-2.5 text-center'
+  return count ? <button className={`${tile} transition hover:border-[#b39cca] hover:from-[#fdf8ff]`} aria-label={`${name}, ${count} en tu colección. Haz que salte.`} onClick={() => { setJumping(true); setHop(value => value + 1) }}>{contents}</button> : <div className={tile}>{contents}</div>
+}
 
 type Preferences = { active: number; bg: number; muted: boolean; preset: number; meter: boolean; penalty: 'add' | 'reset'; owned: Record<string, number> }
 const defaults: Preferences = { active: 0, bg: 0, muted: false, preset: 0, meter: true, penalty: 'add', owned: {} }
@@ -155,9 +222,12 @@ export default function App() {
   const [finish, setFinish] = useState(false)
   const [step, setStep] = useState(0)
   const [reward, setReward] = useState<{ collection: number; index: number; count: number } | null>(null)
-  const [modal, setModal] = useState<'settings' | 'reset' | 'confirm' | 'reveal' | null>(null)
+  const [modal, setModal] = useState<'settings' | 'background' | 'reset' | 'confirm' | 'reveal' | null>(null)
+  const [view, setView] = useState<'class' | 'library'>('class')
+  const [shelf, setShelf] = useState(prefs.active)
   const dialog = useRef<HTMLDialogElement>(null)
-  const library = useRef<HTMLElement>(null)
+  const library = useRef<HTMLHeadingElement>(null)
+  const classroom = useRef<HTMLHeadingElement>(null)
   const [mic, setMic] = useState(false)
   const [micBusy, setMicBusy] = useState(false)
   const [micError, setMicError] = useState('')
@@ -172,7 +242,11 @@ export default function App() {
   const alive = useRef(true)
   const threshold = presets[prefs.preset].limit
   const theme = backgrounds[prefs.bg]
-  const ownedHere = collections[prefs.active].characters.filter((_, i) => prefs.owned[`${prefs.active}-${i}`]).length
+  const discovered = (collection: number) => collections[collection].characters.filter((_, i) => prefs.owned[prizeKey(collection, i)]).length
+  const ownedHere = discovered(shelf)
+  const totalOwned = collections.reduce((total, _, index) => total + discovered(index), 0)
+  const urgent = running && seconds > 0 && seconds <= 5
+  const stageBackground = `radial-gradient(ellipse at 50% 47%, ${theme.light} 0%, ${theme.color} 69%, ${theme.dark} 130%)`
   const prizeTier = reward ? tiers(reward.index) : rarities[0]
   function tiers(index: number) { return rarities[tierOf(index)] }
 
@@ -334,7 +408,7 @@ export default function App() {
     const roll = Math.random()
     const rank = roll < .65 ? 0 : roll < .89 ? 1 : roll < .98 ? 2 : 3
     const index = [0, 10, 16, 19][rank] + Math.floor(Math.random() * rarities[rank].count)
-    const key = `${prefs.active}-${index}`
+    const key = prizeKey(prefs.active, index)
     const count = (prefs.owned[key] ?? 0) + 1
     setPrefs(p => ({ ...p, owned: { ...p.owned, [key]: count } }))
     setReward({ index, count, collection: prefs.active })
@@ -343,56 +417,70 @@ export default function App() {
 
   const digits = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
   const progress = Math.min(100, Math.round(seconds / duration * 100))
+  const bgChoices = <div className="mt-2 flex flex-wrap gap-2">{backgrounds.map((item, i) => <button key={item.name} aria-pressed={prefs.bg === i} className={`flex min-h-11 items-center gap-2 rounded-xl border bg-white px-3 text-sm font-bold ${prefs.bg === i ? 'border-[#775390] ring-1 ring-[#775390]' : 'border-[#e8dfef]'}`} onClick={() => change('bg', i)}><span aria-hidden="true" className="size-4 rounded-full border border-black/15" style={{ background: item.color }}/>{item.name}</button>)}</div>
+  function navigate(target: 'class' | 'library') {
+    if (target === 'library' && view !== 'library') setShelf(prefs.active)
+    setView(target)
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      const heading = target === 'library' ? library.current : classroom.current
+      heading?.focus({ preventScroll: true })
+    })
+  }
   const volumeBar = <div role="meter" aria-label="Volumen ambiente" aria-valuemin={0} aria-valuemax={100} aria-valuenow={volume} className="relative h-2.5 rounded-full bg-[#eeeaf2]">
     <div className={`h-full rounded-full transition-[width] ${volume > threshold ? 'bg-[#ae513b]' : 'bg-[#579b7f]'}`} style={{ width: `${volume}%` }} />
     <div title={`Límite ${threshold}%`} className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-[#71568b]" style={{ left: `${threshold}%` }} />
   </div>
 
-  return <div className="min-h-screen bg-[#fbf9f6] text-[#30233c]">
+  return <div className="min-h-screen bg-[#fbf9f6] text-[#30233c]" style={projection ? { background: stageBackground } : undefined}>
     {!projection && <header className="border-b border-[#ece5ed] bg-[#fffdfb]">
       <div className="mx-auto flex min-h-[76px] max-w-[1320px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2 sm:px-8">
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="flex min-h-11 items-center gap-3 text-left"><Logo/><span><span className="block font-display text-[21px] leading-tight font-extrabold tracking-tight">Caja Calma<span className="text-[#815ca9]">.</span></span><span className="block text-sm font-semibold text-[#65566e]">Un ratito de calma, una sorpresa</span></span></button>
+        <button type="button" onClick={() => navigate('class')} className="flex min-h-11 items-center gap-3 text-left"><Logo/><span><span className="block font-display text-[21px] leading-tight font-extrabold tracking-tight">Caja Calma<span className="text-[#815ca9]">.</span></span><span className="block text-sm font-semibold text-[#65566e]">Un ratito de calma, una sorpresa</span></span></button>
         <nav aria-label="Navegación principal" className="flex items-center gap-1 sm:gap-2">
-          <button className="flex min-h-11 items-center gap-2 rounded-xl bg-[#f0e8f7] px-3 text-sm font-extrabold text-[#66438d]" aria-current="page" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}><Icon name="clock" size={17}/> <span>Aula</span></button>
-          <button className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-[#5e5068] hover:bg-[#f3edf6]" onClick={() => { library.current?.scrollIntoView(); library.current?.focus({ preventScroll: true }) }}><Icon name="grid" size={17}/> <span>Colección</span></button>
+          <button className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold ${view === 'class' ? 'bg-[#f0e8f7] text-[#66438d]' : 'text-[#5e5068] hover:bg-[#f3edf6]'}`} aria-current={view === 'class' ? 'page' : undefined} onClick={() => navigate('class')}><Icon name="clock" size={17}/> <span>Aula</span></button>
+          <button className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold ${view === 'library' ? 'bg-[#f0e8f7] text-[#66438d]' : 'text-[#5e5068] hover:bg-[#f3edf6]'}`} aria-current={view === 'library' ? 'page' : undefined} onClick={() => navigate('library')}><Icon name="grid" size={17}/> <span>Mi colección</span></button>
         </nav>
         <div className="flex items-center gap-2">
           <button className={`${softButton} w-11 px-0`} aria-label={prefs.muted ? 'Activar sonidos' : 'Silenciar efectos'} aria-pressed={prefs.muted} title={prefs.muted ? 'Activar sonidos' : 'Silenciar efectos'} onClick={() => change('muted', !prefs.muted)}><Icon name={prefs.muted ? 'mute' : 'sound'}/></button>
-          <button className={`${softButton} w-11 px-0`} aria-label="Modo grande" title="Modo grande" onClick={() => setProjection(true)}><Icon name="expand"/></button>
+          <button className={`${softButton} w-11 px-0`} aria-label="Cambiar fondo" title="Cambiar fondo" onClick={() => setModal('background')}><Icon name="landscape"/></button>
+          <button className={`${softButton} w-11 px-0`} aria-label="Modo grande" title="Modo grande" onClick={() => { setView('class'); setProjection(true); window.scrollTo(0, 0) }}><Icon name="expand"/></button>
           <button className={`${softButton} w-11 px-0`} aria-label="Ajustes" title="Ajustes" onClick={() => setModal('settings')}><Icon name="gear"/></button>
         </div>
       </div>
     </header>}
 
-    <main className={`mx-auto max-w-[1320px] px-4 pb-9 sm:px-8 ${projection ? 'flex min-h-screen flex-col justify-center py-8' : 'pt-8 sm:pt-9'}`}>
+    {view === 'class' ? <main className={`mx-auto max-w-[1320px] px-4 pb-9 sm:px-8 ${projection ? 'flex min-h-screen flex-col justify-center pt-16 sm:pt-10' : 'pt-8 sm:pt-9'}`}>
       {!projection && <div className="mb-6">
         <div className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> El rincón de la calma</div>
-        <h1 className="font-display text-[35px] leading-[1.1] font-extrabold tracking-[-.04em] sm:text-[47px]">La caja misteriosa</h1>
+        <h1 ref={classroom} tabIndex={-1} className="font-display text-[35px] leading-[1.1] font-extrabold tracking-[-.04em] sm:text-[47px]">La caja misteriosa</h1>
         <p className="mt-2 text-[16px] font-semibold text-[#65566e]">Un reto de calma en equipo. Cuando termine el tiempo, ¡habrá una sorpresa!</p>
       </div>}
-      {projection && <button className={`${softButton} fixed top-3 right-3 z-10 w-11 px-0`} aria-label="Salir del modo grande" title="Salir del modo grande" onClick={() => setProjection(false)}><Icon name="shrink"/></button>}
+      {projection && <div className="fixed top-3 right-3 z-20 flex gap-2">
+        <button className={`${softButton} w-11 px-0`} aria-label="Cambiar fondo" title="Cambiar fondo" onClick={() => setModal('background')}><Icon name="landscape"/></button>
+        <button className={`${softButton} w-11 px-0`} aria-label="Salir del modo grande" title="Salir del modo grande" onClick={() => setProjection(false)}><Icon name="shrink"/></button>
+      </div>}
 
-      <div className={`grid items-stretch gap-5 ${projection ? 'lg:grid-cols-[1.65fr_1fr]' : 'lg:grid-cols-[minmax(0,1.78fr)_minmax(340px,1fr)]'}`}>
-        <section aria-label="Caja sorpresa" className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] border border-[#e5d9ee] ${projection ? 'min-h-[370px] lg:min-h-[565px]' : 'min-h-[370px] sm:min-h-[425px]'}`} style={{ background: `radial-gradient(ellipse at 50% 47%, ${theme.light} 0%, ${theme.color} 69%, ${theme.dark} 130%)` }}>
+      <div className={`grid items-stretch ${projection ? 'gap-2' : 'gap-5 lg:grid-cols-[minmax(0,1.78fr)_minmax(340px,1fr)]'}`}>
+        <section aria-label="Caja sorpresa" className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] ${projection ? 'min-h-[clamp(17rem,56dvh,42rem)]' : 'min-h-[370px] border border-[#e5d9ee] sm:min-h-[425px]'}`} style={projection ? undefined : { background: stageBackground }}>
           {!projection && <div className="relative z-10 flex flex-wrap justify-between gap-2 px-4 pt-4 sm:px-5 sm:pt-5">
             <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white bg-[#fffcffd9] px-3 text-sm font-extrabold text-[#634386]"><Icon name="gift" size={15}/> {collections[prefs.active].name}</span>
             <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white bg-[#fffcffd9] px-3 text-sm font-bold text-[#523d65]"><span className={`size-2 rounded-full ${notice ? 'bg-[#a94d42]' : running || finish ? 'bg-[#418568]' : 'bg-[#977bb1]'}`}/>{reward ? 'Sorpresa encontrada' : finish ? 'Lista para abrir' : running ? 'Reto en marcha' : 'En espera'}</span>
           </div>}
-          <div className={`relative mx-auto flex w-full flex-1 items-center justify-center ${projection ? 'min-h-[310px]' : 'min-h-[225px]'}`}>
+          <div className={`relative mx-auto flex w-full flex-1 items-center justify-center ${projection ? 'min-h-[210px]' : 'min-h-[225px]'}`}>
             {reward ? <div className="h-[210px] w-[280px] sm:h-[260px] sm:w-[350px]"><PrizeArt collection={reward.collection} index={reward.index} dance/></div> :
-              <div className={`absolute inset-x-0 inset-y-[-10px] ${projection ? 'mx-auto max-w-[800px]' : ''}`}><BoxArt ready={finish} cracked={step > 0} sad={!!notice}/></div>}
+              <div className={`absolute inset-x-0 inset-y-[-10px] ${projection ? 'mx-auto max-w-[880px]' : ''}`}><BoxArt ready={finish} cracked={step > 0} sad={!!notice} urgent={urgent} bamboo={prefs.active === 0}/></div>}
             {finish && !reward && <button onClick={strike} aria-label={step ? 'Dar el segundo golpe y abrir la caja' : 'Dar el primer golpe a la caja'} className="absolute inset-3 z-10 cursor-pointer rounded-2xl"/>}
           </div>
           <div className="relative z-10 px-4 pb-6 text-center sm:pb-7" aria-live="polite">
-            <h2 className="font-display text-[22px] leading-tight font-extrabold tracking-tight text-[#443053] sm:text-[25px]">{reward ? collections[reward.collection].characters[reward.index] : step ? '¡Un golpe más!' : finish ? '¡Hora de abrir la caja!' : '¿Qué habrá dentro?'}</h2>
+            <h2 className="font-display text-[22px] leading-tight font-extrabold tracking-tight text-[#443053] sm:text-[25px]">{reward ? collections[reward.collection].characters[reward.index] : step ? '¡Un golpe más!' : finish ? '¡Hora de abrir la caja!' : urgent ? '¡Ya casi!' : '¿Qué habrá dentro?'}</h2>
             <p className="mt-1.5 text-sm font-semibold text-[#5e4b6c] sm:text-[15px]">{reward ? `${prizeTier.name} · Guardado en tu colección` : step ? 'Vuelve a pulsar la caja para abrirla.' : finish ? 'Haz doble clic o pulsa la caja dos veces.' : 'La caja se desbloquea cuando acaba el tiempo.'}</p>
           </div>
           {notice && <div role="alert" className="absolute inset-x-3 top-1/2 z-20 -translate-y-1/2 rounded-2xl border-2 border-[#b96757] bg-[#fff1eb] px-4 py-5 text-center text-[#7c3027] shadow-lg"><p className="font-display text-2xl font-extrabold sm:text-3xl">{notice}</p><p className="mt-1 font-semibold">Bajemos la voz para volver a la calma.</p></div>}
         </section>
 
-        <section aria-label="Temporizador del aula" className={`${card} flex min-w-0 flex-col p-4 sm:p-6 ${projection ? 'justify-center' : ''}`}>
+        <section aria-label="Temporizador del aula" className={`${projection ? 'mx-auto w-full max-w-md px-3 text-center' : `${card} p-4 sm:p-6`} flex min-w-0 flex-col`}>
           {!projection && <div className="flex items-center gap-3"><div className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#eee7f7] text-[#704b91]"><Icon name="clock" size={22}/></div><div><h2 className="font-display text-[21px] leading-tight font-extrabold tracking-tight">Temporizador</h2><p className="text-sm font-semibold text-[#6e6076]">Tiempo de calma</p></div></div>}
-          <div className="mt-4 rounded-[20px] border border-[#eee7f1] bg-[#faf7fc] p-3 sm:p-4">
+          <div className={`${projection ? 'py-1' : 'mt-4 rounded-[20px] border border-[#eee7f1] bg-[#faf7fc] p-3 sm:p-4'} ${urgent ? 'text-[#226347] motion-safe:animate-[green-pulse_1s_ease-in-out_infinite]' : ''}`}>
             <div className="flex items-center justify-center gap-2 sm:gap-3">
               <div role="timer" aria-label={`Tiempo restante ${Math.floor(seconds / 60)} minutos ${seconds % 60} segundos`} className={`font-display font-extrabold leading-none tracking-[-.07em] whitespace-nowrap tabular-nums ${projection ? 'text-[clamp(3rem,7vw,7rem)]' : 'text-[clamp(3rem,10vw,4.4rem)]'}`}>{digits}</div>
               {!projection && <div className="ml-2 flex flex-col gap-1">
@@ -419,25 +507,32 @@ export default function App() {
           {rarities.map(r => <span key={r.name} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: r.bg, color: r.color }}><span aria-hidden="true" className="mr-1.5">{r.icon}</span>{r.name} <span className="ml-1">{r.count}</span></span>)}
         </section>
 
-        <section className={`${card} mt-6 p-4 sm:p-6`} ref={library} tabIndex={-1} aria-labelledby="collection-title">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#eee7f7] text-[#704b91]"><Icon name="grid" size={21}/></div><div><h2 id="collection-title" className="font-display text-[24px] leading-tight font-extrabold tracking-tight">Mi colección</h2><p className="text-sm font-semibold text-[#6e6076]">Abre cajas y descubre los 20 personajes de cada colección.</p></div></div><span className="rounded-full bg-[#f1e9f7] px-3 py-2 text-sm font-extrabold text-[#654687]">{ownedHere} / 20 encontrados</span></div>
-          <div role="group" aria-label="Elegir colección de la siguiente sorpresa" className="mt-5 flex flex-wrap gap-2">
-            {collections.map((item, i) => <button key={item.name} aria-pressed={prefs.active === i} onClick={() => change('active', i)} className={`min-h-11 rounded-xl border px-3 text-sm font-extrabold sm:px-4 ${prefs.active === i ? 'border-[#d9c7ec] bg-[#efe6f8] text-[#634185]' : 'border-[#ede7ef] bg-white text-[#65566e] hover:bg-[#f8f3fa]'}`}><span aria-hidden="true" className="mr-1.5">{item.art}</span>{item.name}</button>)}
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {collections[prefs.active].characters.map((name, index) => {
-              const count = prefs.owned[`${prefs.active}-${index}`] ?? 0, tier = tiers(index)
-              return <article key={name} className="relative flex min-w-0 flex-col items-center rounded-2xl border border-[#eee6f1] bg-[#fbf8fc] p-2.5 text-center">
-                <div className="absolute top-2.5 right-2.5 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-[#705b82]" aria-label={count ? `${count} encontrados` : 'Sin descubrir'}>{count ? `×${count}` : <Icon name="lock" size={14}/>}</div>
-                <div className="h-20 w-full max-w-[125px]"><PrizeArt collection={prefs.active} index={index} locked={!count}/></div>
-                <p className="mb-1.5 text-sm font-extrabold leading-tight">{name}</p><span className="mt-auto rounded-full px-2 py-0.5 text-xs font-bold" style={{ color: tier.color, background: tier.bg }}>{tier.icon} {tier.name}</span>
-              </article>
-            })}
-          </div>
+        <section aria-labelledby="choose-title" className={`${card} mt-5 flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6`}>
+          <div><h2 id="choose-title" className="font-display text-xl font-extrabold">¿Qué colección quieres abrir?</h2><div className="mt-3"><CollectionChoice selected={prefs.active} onChoose={i => change('active', i)}/></div></div>
+          <button className={softButton} onClick={() => navigate('library')}><Icon name="grid" size={17}/> Ver mi colección <Icon name="arrow" size={15}/></button>
         </section>
-        <footer className="mt-6 text-center text-sm font-semibold text-[#65566e]">Caja Calma · Tu colección se guarda en este navegador.</footer>
       </>}
-    </main>
+    </main> : <main className="mx-auto max-w-[1320px] px-4 pt-8 pb-9 sm:px-8">
+      <button className={softButton} onClick={() => navigate('class')}><Icon name="back" size={17}/> Volver al aula</button>
+      <div className="mt-5 rounded-[28px] border border-[#e5d9ee] p-5 sm:p-8" style={{ background: stageBackground }}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><p className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> Álbum de sorpresas</p>
+          <h1 ref={library} tabIndex={-1} className="font-display text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">Mi vitrina</h1>
+          <p className="mt-2 text-base font-semibold text-[#5e4b6c]">{totalOwned ? 'Pulsa un personaje descubierto para verlo saltar.' : 'Las figuras son un secreto hasta que las encuentres en una caja.'}</p></div>
+          <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#654687]">{totalOwned} / 60 en total</span>
+        </div>
+      </div>
+      <section className={`${card} mt-5 p-4 sm:p-6`} aria-label="Estantes de la vitrina">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CollectionChoice selected={shelf} onChoose={setShelf}/>
+          <span aria-live="polite" className="rounded-full bg-[#f1e9f7] px-3 py-2 text-sm font-extrabold text-[#654687]">{ownedHere} / 20 encontrados</span>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-x-2.5 gap-y-5 rounded-2xl border border-[#e8dcef] bg-[#f6f0f8] p-3 sm:grid-cols-4 sm:gap-x-3 sm:p-4 lg:grid-cols-5">
+          {collections[shelf].characters.map((name, index) => <div key={`${shelf}-${index}`} className="grid min-w-0 border-b-[5px] border-[#c9acd4] shadow-[0_5px_0_#e8dcec]"><ShelfPrize collection={shelf} index={index} name={name} count={prefs.owned[prizeKey(shelf, index)] ?? 0}/></div>)}
+        </div>
+      </section>
+      <footer className="mt-6 text-center text-sm font-semibold text-[#65566e]">Caja Calma · Tu colección se guarda en este navegador.</footer>
+    </main>}
 
     <dialog ref={dialog} onCancel={e => { e.preventDefault(); setModal(null) }} className={`m-auto max-h-[calc(100dvh_-_2rem)] overflow-auto border text-[#30233c] backdrop:bg-[#2a193d80] ${modal === 'reveal' ? 'h-[100dvh] max-h-none w-full max-w-none border-0 bg-[#201333]' : 'w-[calc(100%_-_2rem)] max-w-[540px] rounded-[26px] border-[#eee4f4] bg-white p-5 shadow-2xl sm:p-7'}`} aria-labelledby="dialog-title">
       {modal === 'settings' && <>
@@ -453,21 +548,34 @@ export default function App() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-sm font-extrabold">Calibración</h4><p className="text-sm text-[#604e6b]">{calibrating ? 'Mantén el aula en calma durante 2 segundos.' : 'Ajusta el medidor al ruido de fondo del aula.'}</p></div><button className={softButton} disabled={!mic || calibrating} onClick={() => void calibrate()}>{calibrating ? 'Calibrando…' : 'Calibrar'}</button></div>
             <label className="mt-4 block text-sm font-extrabold">Cuando hay demasiado ruido<select className="mt-1 block min-h-11 w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-2 text-sm font-semibold" value={prefs.penalty} onChange={e => change('penalty', e.target.value as Preferences['penalty'])}><option value="add">Añadir 1 minuto y mostrar aviso</option><option value="reset">Reiniciar el tiempo y mostrar aviso</option></select></label>
           </section>
-          <section><h3 className="font-display text-lg font-extrabold">Fondo de pantalla</h3><div className="mt-2 flex flex-wrap gap-2">{backgrounds.map((item, i) => <button key={item.name} aria-pressed={prefs.bg === i} className={`min-h-11 rounded-xl border px-3 text-sm font-bold ${prefs.bg === i ? 'border-[#775390] ring-1 ring-[#775390]' : 'border-[#e8dfef]'}`} style={{ background: item.color }} onClick={() => change('bg', i)}>{item.name}</button>)}</div></section>
+          <section><h3 className="font-display text-lg font-extrabold">Fondo de pantalla</h3>{bgChoices}</section>
           <label className="flex min-h-11 items-center gap-2 font-bold"><input type="checkbox" checked={prefs.muted} onChange={e => change('muted', e.target.checked)} className="size-5 accent-[#67498a]"/>Silenciar efectos de sonido</label>
         </div>
+      </>}
+      {modal === 'background' && <>
+        <div className="flex items-center justify-between gap-3"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">Fondo de pantalla</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label="Cerrar fondos"><Icon name="close"/></button></div>
+        <div aria-hidden="true" className="mt-3 h-25 overflow-hidden rounded-2xl border border-[#e5d9ee]" style={{ background: stageBackground }}><BoxArt ready={false} cracked={false} sad={false} bamboo={prefs.active === 0}/></div>
+        {bgChoices}
       </>}
       {(modal === 'reset' || modal === 'confirm') && <>
         <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{modal === 'reset' ? '¿Reiniciar el temporizador?' : 'Confirma el reinicio'}</h2>
         <p className="mt-2 text-[#604e6b]">{modal === 'reset' ? 'Se perderá el progreso de esta ronda. Tu colección no cambia.' : 'El temporizador volverá al tiempo configurado y quedará en pausa.'}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2"><button className={softButton} onClick={() => setModal(null)}>Cancelar</button><button className={primary} onClick={() => modal === 'reset' ? setModal('confirm') : reset()}>{modal === 'reset' ? 'Continuar' : 'Sí, reiniciar'}</button></div>
       </>}
-      {modal === 'reveal' && reward && <div className="relative isolate grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8 text-center text-white" style={{ background: `radial-gradient(ellipse at 50% 42%, ${prizeTier.color}, #201333 73%)` }}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex"><div className="h-full w-1/2 origin-left bg-[#211432] motion-safe:animate-[curtain_.75s_cubic-bezier(.75,0,.2,1)_both] motion-reduce:scale-x-0"/><div className="h-full w-1/2 origin-right bg-[#211432] motion-safe:animate-[curtain_.75s_cubic-bezier(.75,0,.2,1)_both] motion-reduce:scale-x-0"/></div>
+      {modal === 'reveal' && reward && <div className="relative isolate grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8 text-center text-white" style={{ background: `radial-gradient(ellipse at 50% 42%, ${prizeTier.color}, ${theme.night} 73%)` }}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex motion-reduce:hidden">
+          <div style={{ background: theme.night }} className="h-full w-1/2 origin-left border-r border-white/30 animate-[curtain_.85s_.18s_cubic-bezier(.75,0,.2,1)_both]"/>
+          <div style={{ background: theme.night }} className="h-full w-1/2 origin-right border-l border-white/30 animate-[curtain_.85s_.18s_cubic-bezier(.75,0,.2,1)_both]"/>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-30 h-[min(50vh,370px)] w-[min(100vw,650px)] -translate-x-1/2 -translate-y-1/2 animate-[launch_.85s_ease-in-out_both] motion-reduce:hidden">
+          <BoxArt ready cracked sad={false} bamboo={reward.collection === 0}/>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-20 size-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ffe9b5] shadow-[0_0_35px_#ffe0a888,inset_0_0_30px_#ffe0a855] animate-[shockwave_.85s_.48s_ease-out_both] motion-reduce:hidden"/>
+        {tierOf(reward.index) >= 1 && <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-20 size-[53vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#faf0ff] animate-[shockwave_1s_.65s_ease-out_both] motion-reduce:hidden"/>}
         {tierOf(reward.index) >= 2 && <div aria-hidden="true" className="pointer-events-none absolute top-[46%] left-1/2 size-[145vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[repeating-conic-gradient(from_8deg,transparent_0deg_13deg,#ffedc422_14deg_20deg,transparent_21deg_31deg)] motion-safe:animate-[spin_38s_linear_infinite]"/>}
         {tierOf(reward.index) === 3 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_22%,#d1956b33_44%,transparent_67%)] motion-safe:animate-[halo_2.6s_ease-in-out_infinite]"/>}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: [10, 18, 29, 43][tierOf(reward.index)] }, (_, i) => <span className="absolute motion-safe:animate-[twinkle_2s_ease-in-out_infinite_alternate]" key={i} style={{ left: `${(i * 31 + 9) % 100}%`, top: `${(i * 47 + 6) % 100}%`, animationDelay: `${i % 8 * .15}s`, fontSize: `${14 + i % 5 * 7}px`, color: i % 3 ? '#fff4d8' : '#ffd58d' }}>{i % 3 ? '✦' : '✧'}</span>)}</div>
-        <div className="relative z-10 flex w-full max-w-xl flex-col items-center motion-safe:animate-[arrive_.85s_.32s_both]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: [12, 22, 36, 52][tierOf(reward.index)] }, (_, i) => <span className="absolute top-[45%] left-1/2 motion-safe:animate-[firework_1.25s_ease-out_both] motion-reduce:hidden" key={i} style={{ animationDelay: `${.52 + i % 8 * .035}s`, rotate: `${i * 137.5}deg`, fontSize: `${12 + i % 5 * 6}px`, color: ['#fff4d8','#ffd58d','#efbaf6','#c9f8ef'][i % 4] }}>{i % 3 ? '✦' : '◆'}</span>)}</div>
+        <div className="relative z-10 flex w-full max-w-xl flex-col items-center motion-safe:animate-[arrive_.75s_.62s_both]">
           <span className="rounded-full border border-white/50 px-4 py-2 text-sm font-extrabold tracking-[.18em] uppercase" style={{ color: prizeTier.bg }}>{prizeTier.icon} {prizeTier.name}</span>
           <div className="relative h-[clamp(11rem,42vh,24rem)] w-full max-w-[470px]">
             <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-white/30 bg-[radial-gradient(ellipse,#f5dbff55,transparent_70%)] motion-safe:animate-[halo_2.4s_ease-in-out_infinite]"/>
