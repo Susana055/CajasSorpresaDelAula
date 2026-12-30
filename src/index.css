@@ -29,8 +29,8 @@
 @keyframes twinkle { from { transform: scale(.55); opacity: .42; } to { transform: scale(1.1); opacity: .95; } }
 @keyframes halo { 50% { transform: scale(1.13); opacity: .65; } }
 @keyframes green-pulse {
-  0%, 100% { color: #226347; text-shadow: 0 0 0 transparent; }
-  50% { color: #087844; text-shadow: 0 0 16px #9be0a4; }
+  0%, 100% { color: #214132; text-shadow: 0 0 0 transparent; }
+  50% { color: #097744; text-shadow: 0 0 18px #86d59d, 0 0 5px #b3efb6; }
 }
 @keyframes shelf-hop {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -52,6 +52,20 @@
   from { transform: translateX(0) scale(.3); opacity: 0; }
   20% { opacity: 1; }
   to { transform: translateX(59vmax) scale(.65); opacity: 0; }
+}
+@keyframes reveal-sky {
+  from { transform: translate(-5%, 3%) rotate(-9deg) scale(.95); }
+  to { transform: translate(7%, -3%) rotate(12deg) scale(1.15); }
+}
+@keyframes star-rise {
+  0% { opacity: 0; transform: translateY(24px) rotate(-25deg) scale(.5); }
+  40% { opacity: .88; }
+  100% { opacity: 0; transform: translateY(-48px) rotate(45deg) scale(1.15); }
+}
+@keyframes garden-walk {
+  0%, 100% { transform: translateX(-12%) rotate(-4deg); }
+  15%, 47%, 76% { transform: translate(0, -5px) rotate(3deg); }
+  30%, 62% { transform: translateX(12%) rotate(-4deg); }
 }
 
 @layer base {

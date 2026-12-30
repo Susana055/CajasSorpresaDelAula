@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 
 const collections = [
   { name: 'Dumplings', art: '🥟', characters: ['Dumpling Azul','Dumpling Rosa','Dumpling Blanco','Dumpling Verde','Dumpling Naranja','Dumpling Morado','Dumpling Dormilón','Dumpling Sonriente','Dumpling Chocolate','Dumpling Fresa','Dumpling Sésamo Negro','Dumpling Purpurina','Dumpling Galaxia','Dumpling Matcha','Dumpling Chicle','Dumpling Cristal','Dumpling Arcoíris','Dumpling Dorado','Dumpling Diamante','Dumpling Cósmico'] },
   { name: 'Squishies', art: '🧸', characters: ['Barrita de Mantequilla','Cubito de Queso','Cacahuete','Huella de Perrito','Balón de Fútbol','Fresa','Sandía','Bola Arcoíris','NeeDoh Azul','NeeDoh Rosa','Bola Luminosa','Corazón de Purpurina','Ajolote','Capibara','Gato Mochi','Nube','NeeDoh Gigante','Mantequilla Dorada','Huella de Diamante','Squishy Galaxia Arcoíris'] },
-  { name: 'Capibaras', art: '🍊', characters: ['Capibara Naranja','Capibara Fresa','Capibara Moderna','Capibara Dormilona','Capibara Patito','Capibara Chef','Capibara Flor','Capibara Vaquera','Capibara Sandía','Capibara Piscinera','Capibara Conejita','Capibara Espacial','Capibara Hada','Capibara Ninja','Capibara Burbujas','Capibara Sirena','Capibara Dorada','Capibara Arcoíris','Capibara Diamante','Capibara Galaxia'] },
+  { name: 'Mascotas', art: '🐾', characters: ['Perrito','Gatito','Conejito','Hámster','Cobaya','Tortuga','Pez Payaso','Pajarito','Erizo','Ajolote','Nutria','Axolote','Patito','Jirafa','Tigre','Perrito Salchicha','Tiburón','T-rex','Loro Arcoíris','Unicornio'] },
 ]
-const prizeKey = (collection: number, index: number) => `${collection === 2 ? 'capibara' : collection}-${index}`
+const prizeKey = (collection: number, index: number) => `${collection === 2 ? 'mascota' : collection}-${index}`
 const rarities = [
   { name: 'Normal', color: '#357868', bg: '#e7f3ec', icon: '●', count: 10 },
   { name: 'Raro', color: '#315e9b', bg: '#e8f0fd', icon: '◆', count: 6 },
@@ -79,15 +79,15 @@ function BambooBasket({ lifted, sad, id }: { lifted: boolean; sad: boolean; id: 
   </g>
 }
 
-function BoxArt({ ready, cracked, sad, urgent = false, bamboo = false }: { ready: boolean; cracked: boolean; sad: boolean; urgent?: boolean; bamboo?: boolean }) {
+function BoxArt({ ready, cracked, sad, urgent = false, bamboo = false, blue = false }: { ready: boolean; cracked: boolean; sad: boolean; urgent?: boolean; bamboo?: boolean; blue?: boolean }) {
   const id = useId()
   const fill = (key: string) => `url(#${id}${key})`
   return <svg aria-hidden="true" viewBox="0 0 620 320" className="h-full w-full overflow-visible">
     <defs>
       <radialGradient id={`${id}a`}><stop stopColor="#fffdfc"/><stop offset="1" stopColor="#fffdfc" stopOpacity="0"/></radialGradient>
-      <linearGradient id={`${id}f`} x2=".95" y2="1"><stop stopColor="#dec8ff"/><stop offset=".56" stopColor="#bc9be9"/><stop offset="1" stopColor="#a280d0"/></linearGradient>
-      <linearGradient id={`${id}s`} x2=".95" y2="1"><stop stopColor="#b593e0"/><stop offset="1" stopColor="#8969bb"/></linearGradient>
-      <linearGradient id={`${id}t`} x2="0" y2="1"><stop stopColor="#f6eaff"/><stop offset="1" stopColor="#d5b9f5"/></linearGradient>
+      <linearGradient id={`${id}f`} x2=".95" y2="1"><stop stopColor={blue ? '#c4ecfe' : '#dec8ff'}/><stop offset=".56" stopColor={blue ? '#8ec8ee' : '#bc9be9'}/><stop offset="1" stopColor={blue ? '#609dcf' : '#a280d0'}/></linearGradient>
+      <linearGradient id={`${id}s`} x2=".95" y2="1"><stop stopColor={blue ? '#79b3df' : '#b593e0'}/><stop offset="1" stopColor={blue ? '#4675ac' : '#8969bb'}/></linearGradient>
+      <linearGradient id={`${id}t`} x2="0" y2="1"><stop stopColor={blue ? '#eafbff' : '#f6eaff'}/><stop offset="1" stopColor={blue ? '#afdafa' : '#d5b9f5'}/></linearGradient>
       <linearGradient id={`${id}r`} x2=".8" y2="1"><stop stopColor="#ffe5a9"/><stop offset="1" stopColor="#eab56c"/></linearGradient>
       <pattern id={`${id}p`} width="23" height="23" patternTransform="rotate(-11)" patternUnits="userSpaceOnUse"><path d="M11 7v8m-4-4h8" stroke="#faf2ff" strokeOpacity=".32" strokeWidth="1.4"/></pattern>
     </defs>
@@ -124,7 +124,7 @@ function BoxArt({ ready, cracked, sad, urgent = false, bamboo = false }: { ready
         <path d="M300 121q2-10 11-10 10 0 12 10-2 11-13 11-9 0-10-11Z" fill={fill('r')} stroke="#bb855b" strokeWidth="1.7"/>
       </g>
       <path d="M270 216q8-7 16 2v20q-8 12-16-1Z" fill="#fff1d2" stroke="#ba906d" strokeWidth="1.2"/>
-      <path d="M278 220q0 7-6 7 6 0 6 7 0-7 6-7-6 0-6-7Z" fill="#8864b6"/>
+      {blue ? <g fill="#326592"><circle cx="274" cy="225" r="1.4"/><circle cx="278" cy="223" r="1.4"/><circle cx="282" cy="225" r="1.4"/><path d="M274 230q4-7 8 0 1 4-4 2-5 2-4-2Z"/></g> : <path d="M278 220q0 7-6 7 6 0 6 7 0-7 6-7-6 0-6-7Z" fill="#8864b6"/>}
       <g stroke="#534078" strokeWidth="2.4" strokeLinecap="round" fill="none"><path d={sad ? 'm237 215 3 3m9 1 3-2m-10 11q3-4 6 0' : 'M237 216v3m13 0v3m-9 1q2 4 5 1'}/></g>
       <path d="m231 222 4 1m18 3 4 1" stroke="#efb1c6" strokeWidth="3" strokeLinecap="round"/>
       </>}
@@ -134,22 +134,23 @@ function BoxArt({ ready, cracked, sad, urgent = false, bamboo = false }: { ready
 
 const dumplingColors = ['#a7cafa','#f5aabf','#fff7e8','#b6dfb5','#ffd09b','#cab3ee','#d7caf7','#ffe091','#ce9a86','#fa9bb3','#ceab8d','#f3bbe7','#8d88ce','#adc786','#ffaed5','#aee6f0','#f2a8cc','#f8cd71','#b4e5f8','#8c79cc']
 const squishyArt = ['🧈','🧀','🥜','🐾','⚽','🍓','🍉','🌈','🔵','🩷','🟢','💖','🦎','🐹','🐱','☁️','🔮','🧈','💎','🌌']
-const capyAccessories = ['🍊','🍓','🕶️','💤','🐤','🥄','🌼','🤠','🍉','🛟','🐰','🪐','🪄','🥷','🫧','🐚','👑','🌈','💎','🌌']
+const petArt = ['🐶','🐱','🐰','🐹','🐹','🐢','🐠','🐦','🦔','', '🦦','', '🐤','🦒','🐯','🐕','🦈','🦖','🦜','🦄']
 
-function CapyArt({ index, dance, id }: { index: number; dance: boolean; id: string }) {
-  const fur = ['#c3855b', '#c48676', '#ad7856', '#bc8869', '#bb7d53', '#be845c', '#b57c59', '#a9744e', '#be855b', '#ae7659', '#bb8877', '#9186bf', '#c48ead', '#76718f', '#86b1c5', '#70b7ad', '#e3ae51', '#bca2d6', '#97cee2', '#6e619c'][index]
-  return <g strokeLinejoin="round">
-    <defs><linearGradient id={`${id}fur`} x2="0" y2="1"><stop stopColor="#f5cfaa"/><stop offset="1" stopColor={fur}/></linearGradient></defs>
-    <path d="M39 77q-6-9-4-27c2-17 19-26 38-24 9 1 16 7 20 13 21 0 38 12 39 37 1 19-16 24-46 24-31 0-46-6-47-23Z" fill={`url(#${id}fur)`} stroke="#67473f" strokeWidth="2.4"/>
-    <path d="M82 30q-2-16-12-16-8 0-7 13m-14 9q-10-11-15-5-4 5 2 12" fill={fur} stroke="#67473f" strokeWidth="2.4" strokeLinecap="round"/>
-    <path d="M31 54q17-5 33 4c9 8 8 26-4 29-15 4-35-3-37-12-2-9 1-18 8-21Z" fill="#e6ad89" stroke="#785046" strokeWidth="2"/>
-    <path d="M33 64q5-4 11 0-3 7-6 7t-5-7Z" fill="#654044"/><path d="M38 71q3 6 9 3" fill="none" stroke="#654044" strokeWidth="2" strokeLinecap="round"/>
-    <path d={index === 3 ? 'M54 48q4 4 8 0m12 0q4 4 8 0' : 'M57 46v3m21-1v3'} fill="none" stroke="#523638" strokeWidth="3.4" strokeLinecap="round"/>
-    <ellipse cx="74" cy="59" rx="6" ry="3" fill="#df8d88"/>
-    <path d="M88 87q-6 10 0 14h10m17-11q-4 8 3 11h7" fill={fur} stroke="#67473f" strokeWidth="2.4" strokeLinecap="round"/>
-    <path d="M102 80q13 3 20-8 3-3 6 0 2 8-9 15" fill="none" stroke="#67473f" strokeWidth="4.5" strokeLinecap="round" className={dance ? 'origin-[101px_81px] motion-safe:animate-[wave_.48s_ease-in-out_infinite_alternate]' : ''}/>
-    {index >= 16 && <path d="M114 52q0 7-7 7 7 0 7 7 0-7 7-7-7 0-7-7Z" fill="#fff7d2"/>}
-    <text x={index === 2 ? 75 : 91} y={index === 2 ? 53 : 32} textAnchor="middle" fontSize={index === 2 ? 23 : 28}>{capyAccessories[index]}</text>
+function PetArt({ index }: { index: number }) {
+  const accent = dumplingColors[index]
+  return <g>
+    <circle cx="80" cy="57" r="44" fill={accent} opacity=".52"/>
+    <path d="M30 48q0 7-7 7 7 0 7 7 0-7 7-7-7 0-7-7Zm97 18q0 5-5 5 5 0 5 5 0-5 5-5-5 0-5-5Z" fill="#fff8dd"/>
+    {index === 9 || index === 11 ? <g stroke="#644769" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M100 71q22 0 31-19 8 24-16 34l-19-2Z" fill={index === 9 ? '#ef9dbb' : '#9cc9ea'}/>
+      <path d="M53 45 37 33l5 17-14-3 12 16-12 8 21 3m56-29 16-12-5 17 14-3-12 16 12 8-21 3" fill={index === 9 ? '#ef78a6' : '#a28adb'}/>
+      <path d="M45 64c0-19 15-27 35-27s35 8 35 27-14 30-35 30-35-11-35-30Z" fill={index === 9 ? '#ffb8cf' : '#bce7f7'}/>
+      <path d="M65 62v3m30-3v3m-21 5q6 6 12 0" fill="none" strokeLinecap="round"/>
+    </g> : <>
+      <text x="80" y="82" textAnchor="middle" fontSize={index === 15 ? 56 : 65}>{petArt[index]}</text>
+      {index === 4 && <path d="M65 80q15-13 30 0l-15 12Z" fill="#e4a85f" stroke="#674733" strokeWidth="2"/>}
+    </>}
+    {index >= 16 && <path d="M120 24q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9Z" fill="#fff0ac" stroke="#ac8151" strokeWidth="1.2"/>}
   </g>
 }
 
@@ -173,7 +174,7 @@ function PrizeArt({ collection, index, locked = false, dance = false }: { collec
         {index === 16 && <path d="M39 84q40 16 82 0" stroke="#fcce75" strokeWidth="4" fill="none" />}
         {index >= 17 && <path d="m72 16 8-8 8 8-8 9z" fill={index === 17 ? '#ffe799' : '#d5fbff'} stroke="#8e6ead" strokeWidth="1.4"/>}
       </>}
-    </g> : collection === 2 ? <CapyArt index={index} dance={dance} id={id}/> : <>
+    </g> : collection === 2 ? <PetArt index={index}/> : <>
       <path d="M34 72c0-27 19-49 46-49s46 22 46 49c0 20-18 29-46 29s-46-9-46-29Z" fill={`url(#${id})`} stroke="#9073ac" strokeWidth="2.5"/>
       <text x="80" y="77" textAnchor="middle" fontSize="45">{squishyArt[index]}</text>
     </>}
@@ -204,8 +205,73 @@ function ShelfPrize({ collection, index, name, count }: { collection: number; in
   return count ? <button className={`${tile} transition hover:border-[#b39cca] hover:from-[#fdf8ff]`} aria-label={`${name}, ${count} en tu colección. Haz que salte.`} onClick={() => { setJumping(true); setHop(value => value + 1) }}>{contents}</button> : <div className={tile}>{contents}</div>
 }
 
-type Preferences = { active: number; bg: number; muted: boolean; preset: number; meter: boolean; penalty: 'add' | 'reset'; owned: Record<string, number> }
-const defaults: Preferences = { active: 0, bg: 0, muted: false, preset: 0, meter: true, penalty: 'add', owned: {} }
+type Point = { x: number; y: number }
+type Preferences = { active: number; bg: number; muted: boolean; preset: number; meter: boolean; penalty: 'add' | 'reset'; owned: Record<string, number>; park: Record<string, Point> }
+const defaults: Preferences = { active: 0, bg: 0, muted: false, preset: 0, meter: true, penalty: 'add', owned: {}, park: {} }
+
+function parkPoint(x: number, y: number): Point {
+  return { x: Math.min(87, Math.max(13, x)), y: Math.min(84, Math.max(18, y)) }
+}
+
+function Garden({ owned, park, onMove }: { owned: Preferences['owned']; park: Preferences['park']; onMove: (key: string, point?: Point) => void }) {
+  const figures = collections.flatMap((item, collection) => item.characters.map((name, index) => ({ name, collection, index, key: prizeKey(collection, index) })).filter(item => owned[item.key]))
+  const [pick, setPick] = useState('')
+  const [walking, setWalking] = useState(true)
+  const [drag, setDrag] = useState<{ key: string; point: Point } | null>(null)
+  const board = useRef<HTMLDivElement>(null)
+  const pointer = useRef<{ id: number; key: string } | null>(null)
+  const selected = figures.find(figure => figure.key === pick)
+  function measure(e: PointerEvent<HTMLElement>) {
+    const rect = board.current?.getBoundingClientRect()
+    return rect ? parkPoint((e.clientX - rect.left) / rect.width * 100, (e.clientY - rect.top) / rect.height * 100) : parkPoint(50, 62)
+  }
+  return <section id="jardin" tabIndex={-1} aria-labelledby="garden-title" className={`${card} mt-5 scroll-mt-4 p-4 sm:p-6`}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 id="garden-title" className="font-display text-2xl font-extrabold">El jardín</h2><p className="mt-1 text-sm font-semibold text-[#5e4b6c]">{figures.length ? 'Coloca una figura y muévela arrastrándola o con las flechas del teclado.' : 'Abre tu primera caja para llenar este jardín de figuras.'}</p></div>
+      <button className={softButton} aria-pressed={walking} onClick={() => setWalking(value => !value)}><Icon name={walking ? 'pause' : 'play'} size={16}/>{walking ? 'Pausar paseo' : 'Dejar pasear'}</button>
+    </div>
+    <div className="mt-4 flex flex-wrap items-end gap-2">
+      <label className="min-w-0 text-sm font-extrabold">Figura descubierta<select value={selected?.key ?? ''} onChange={e => setPick(e.target.value)} disabled={!figures.length} className="mt-1 block min-h-11 max-w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-3 text-sm font-semibold"><option value="">Elige una figura</option>{figures.map(figure => <option key={figure.key} value={figure.key}>{figure.name} · {collections[figure.collection].name}</option>)}</select></label>
+      <button className={softButton} disabled={!selected || !!park[pick]} onClick={() => onMove(pick, parkPoint(24 + (Object.keys(park).length * 23) % 58, 53 + (Object.keys(park).length * 11) % 29))}><Icon name="plus" size={16}/> Colocar</button>
+      {selected && park[pick] && <button className={softButton} onClick={() => onMove(pick)}>Quitar del jardín</button>}
+    </div>
+    <div ref={board} className="relative mt-4 h-[clamp(230px,43vw,390px)] overflow-hidden rounded-[22px] border border-[#d7e4d8] bg-[#edf7ed]">
+      <svg aria-hidden="true" viewBox="0 0 960 390" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <rect width="960" height="390" fill="#e7f2ee"/><circle cx="780" cy="83" r="39" fill="#fff5d7"/>
+        <path d="M0 202Q184 60 376 232 517 100 713 195 839 114 960 157V390H0Z" fill="#d3e8d7"/>
+        <path d="M0 265Q147 189 299 253T596 240 960 221V390H0Z" fill="#bdddc3"/>
+        <path d="M503 390c-91-48-68-74 32-92 62-10 165-26 113-65 76 43-20 68-62 81-68 21-67 44 94 76Z" fill="#f6e9cb"/>
+        <ellipse cx="202" cy="318" rx="113" ry="35" fill="#cde9e9" stroke="#a2cbcb" strokeWidth="3"/>
+        <path d="M133 319h36m47 9h41m3-18h21" stroke="#f3fcf5" strokeWidth="3" strokeLinecap="round"/>
+        <path d="m58 334-7-11m7 11 6-17m690 28-6-14m6 14 7-14m106-45-5-13m5 13 7-16" stroke="#61987c" fill="none" strokeWidth="3" strokeLinecap="round"/>
+      </svg>
+      {figures.filter(figure => park[figure.key]).map(figure => {
+        const moving = drag?.key === figure.key
+        const point = moving ? drag.point : park[figure.key]
+        return <button key={figure.key} aria-label={`${figure.name}. Usa las flechas para mover la figura.`} title={figure.name} className={`absolute grid h-[64px] w-[72px] -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-xl sm:h-[80px] sm:w-[92px] ${moving ? 'z-20 cursor-grabbing' : 'cursor-grab'}`} style={{ left: `${point.x}%`, top: `${point.y}%`, zIndex: moving ? 100 : Math.round(point.y) }} onPointerDown={e => {
+          if (e.button !== 0 || pointer.current) return
+          e.currentTarget.setPointerCapture(e.pointerId); pointer.current = { id: e.pointerId, key: figure.key }
+          setPick(figure.key); setDrag({ key: figure.key, point: park[figure.key] })
+        }} onPointerMove={e => {
+          if (pointer.current?.id === e.pointerId && pointer.current.key === figure.key) setDrag({ key: figure.key, point: measure(e) })
+        }} onPointerUp={e => {
+          if (pointer.current?.id !== e.pointerId || pointer.current.key !== figure.key) return
+          if (drag) onMove(figure.key, drag.point)
+          pointer.current = null; setDrag(null)
+        }} onLostPointerCapture={() => { if (pointer.current?.key === figure.key) { pointer.current = null; setDrag(null) } }}
+        onKeyDown={e => {
+          const shifts: Record<string, [number, number]> = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }
+          if (!shifts[e.key]) return
+          e.preventDefault()
+          const [x, y] = shifts[e.key]
+          onMove(figure.key, parkPoint(point.x + x, point.y + y))
+        }} onClick={() => setPick(figure.key)}>
+          <span className={`pointer-events-none size-full ${walking && !drag ? 'motion-safe:animate-[garden-walk_5.6s_ease-in-out_infinite]' : ''}`} style={{ animationDelay: `${-(figure.index % 7) * .64}s` }}><PrizeArt collection={figure.collection} index={figure.index}/></span>
+        </button>
+      })}
+    </div>
+  </section>
+}
 function load(): Preferences {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem('caja-calma-v1') || '{}') } } catch { return defaults }
 }
@@ -222,7 +288,8 @@ export default function App() {
   const [finish, setFinish] = useState(false)
   const [step, setStep] = useState(0)
   const [reward, setReward] = useState<{ collection: number; index: number; count: number } | null>(null)
-  const [modal, setModal] = useState<'settings' | 'background' | 'reset' | 'confirm' | 'reveal' | null>(null)
+  const [modal, setModal] = useState<'settings' | 'background' | 'time' | 'reset' | 'confirm' | 'clear' | 'clear-confirm' | 'reveal' | null>(null)
+  const [minutes, setMinutes] = useState('10')
   const [view, setView] = useState<'class' | 'library'>('class')
   const [shelf, setShelf] = useState(prefs.active)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -236,7 +303,7 @@ export default function App() {
   const [calibrating, setCalibrating] = useState(false)
   const [notice, setNotice] = useState('')
   const audio = useRef<AudioContext | null>(null)
-  const input = useRef<{ context: AudioContext; stream: MediaStream; analyser: AnalyserNode } | null>(null)
+  const input = useRef<{ context: AudioContext; stream: MediaStream; analyser: AnalyserNode; source: MediaStreamAudioSourceNode } | null>(null)
   const loudSince = useRef(0)
   const cooldown = useRef(0)
   const alive = useRef(true)
@@ -248,6 +315,7 @@ export default function App() {
   const urgent = running && seconds > 0 && seconds <= 5
   const stageBackground = `radial-gradient(ellipse at 50% 47%, ${theme.light} 0%, ${theme.color} 69%, ${theme.dark} 130%)`
   const prizeTier = reward ? tiers(reward.index) : rarities[0]
+  const rank = reward ? tierOf(reward.index) : 0
   function tiers(index: number) { return rarities[tierOf(index)] }
 
   function chime(rank: number) {
@@ -282,6 +350,7 @@ export default function App() {
   useEffect(() => {
     const el = dialog.current
     if (modal && !el?.open) el?.showModal()
+    if (modal === 'clear-confirm' || modal === 'confirm') el?.querySelector<HTMLElement>('[data-safe-action]')?.focus()
     if (!modal && el?.open) el.close()
   }, [modal])
 
@@ -333,16 +402,20 @@ export default function App() {
     return () => window.clearInterval(timer)
   }, [mic, running, baseline, calibrating, threshold, prefs.penalty, duration])
 
+  function stopMic() {
+    const current = input.current
+    input.current = null
+    current?.source.disconnect()
+    current?.stream.getTracks().forEach(track => track.stop())
+    void current?.context.close()
+    setMic(false); setVolume(0); setBaseline(0); setCalibrating(false)
+    loudSince.current = 0; cooldown.current = 0
+  }
+
   async function toggleMic() {
     setMicError('')
-    if (mic) {
-      input.current?.stream.getTracks().forEach(track => track.stop())
-      void input.current?.context.close()
-      input.current = null
-      setMic(false); setVolume(0); setBaseline(0); setCalibrating(false); setNotice('')
-      return
-    }
-    if (!navigator.mediaDevices?.getUserMedia) { setMicError('El micrófono no está disponible aquí. Puedes seguir en modo manual.'); return }
+    if (mic) { stopMic(); return }
+    if (!navigator.mediaDevices?.getUserMedia) { setMicError('Abre la página en HTTPS para usar el micrófono. Si no está disponible, puedes seguir en modo manual.'); return }
     setMicBusy(true)
     let stream: MediaStream | undefined
     let context: AudioContext | undefined
@@ -354,13 +427,22 @@ export default function App() {
       if (!alive.current) { stream.getTracks().forEach(track => track.stop()); void context.close(); return }
       const analyser = context.createAnalyser()
       analyser.fftSize = 1024
-      context.createMediaStreamSource(stream).connect(analyser)
-      input.current = { stream, context, analyser }
+      const source = context.createMediaStreamSource(stream)
+      source.connect(analyser)
+      input.current = { stream, context, analyser, source }
+      const activeStream = stream
+      stream.getAudioTracks().forEach(track => track.addEventListener('ended', () => {
+        if (input.current?.stream !== activeStream) return
+        stopMic(); setMicError('El micrófono se ha desconectado. Vuelve a activarlo o sigue en modo manual.')
+      }, { once: true }))
       setMic(true)
-    } catch {
+    } catch (error) {
       stream?.getTracks().forEach(track => track.stop())
       if (context) void context.close()
-      if (alive.current) setMicError('No se pudo activar el micrófono. Revisa los permisos o sigue en modo manual.')
+      if (alive.current) {
+        const kind = error instanceof DOMException ? error.name : ''
+        setMicError(kind === 'NotAllowedError' ? 'El navegador bloqueó el micrófono. Revisa los permisos del sitio. Si la vista previa lo bloquea, abre la página publicada en una pestaña propia.' : kind === 'NotFoundError' ? 'No se encontró un micrófono en este dispositivo. Puedes seguir en modo manual.' : 'No se pudo activar el micrófono. Comprueba que esté conectado y disponible.')
+      }
     } finally { if (alive.current) setMicBusy(false) }
   }
 
@@ -397,6 +479,36 @@ export default function App() {
     setSeconds(previous => Math.max(1, previous + diff))
   }
 
+  function addExtraTime() {
+    if (finish) return
+    if (running) setDeadline(previous => previous + 60000)
+    setSeconds(previous => previous + 60)
+    setNotice('Se añadió 1 minuto al reto.')
+  }
+
+  function editTime() {
+    setMinutes(String(Math.round(duration / 60 * 100) / 100))
+    setModal('time')
+  }
+
+  function applyTime() {
+    const value = Number(minutes)
+    if (finish || !minutes.trim() || !Number.isFinite(value) || value < .5 || value > 120) return
+    const next = Math.round(value * 60)
+    setDuration(next); setSeconds(next)
+    if (running) setDeadline(Date.now() + next * 1000)
+    setNotice(''); setModal(null); loudSince.current = 0
+  }
+
+  function moveFigure(key: string, point?: Point) {
+    setPrefs(p => {
+      const park = { ...p.park }
+      if (point) park[key] = point
+      else delete park[key]
+      return { ...p, park }
+    })
+  }
+
   function reset() {
     setSeconds(duration); setRunning(false); setFinish(false); setStep(0); setReward(null); setModal(null); setNotice('')
     loudSince.current = 0; cooldown.current = 0
@@ -427,6 +539,10 @@ export default function App() {
       heading?.focus({ preventScroll: true })
     })
   }
+  function leaveReveal(target: 'class' | 'library') {
+    reset()
+    navigate(target)
+  }
   const volumeBar = <div role="meter" aria-label="Volumen ambiente" aria-valuemin={0} aria-valuemax={100} aria-valuenow={volume} className="relative h-2.5 rounded-full bg-[#eeeaf2]">
     <div className={`h-full rounded-full transition-[width] ${volume > threshold ? 'bg-[#ae513b]' : 'bg-[#579b7f]'}`} style={{ width: `${volume}%` }} />
     <div title={`Límite ${threshold}%`} className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-[#71568b]" style={{ left: `${threshold}%` }} />
@@ -455,10 +571,12 @@ export default function App() {
         <h1 ref={classroom} tabIndex={-1} className="font-display text-[35px] leading-[1.1] font-extrabold tracking-[-.04em] sm:text-[47px]">La caja misteriosa</h1>
         <p className="mt-2 text-[16px] font-semibold text-[#65566e]">Un reto de calma en equipo. Cuando termine el tiempo, ¡habrá una sorpresa!</p>
       </div>}
-      {projection && <div className="fixed top-3 right-3 z-20 flex gap-2">
+      {projection && <><h1 ref={classroom} tabIndex={-1} className="sr-only">Aula en modo grande</h1><div className="fixed top-3 right-3 z-20 flex gap-2">
+        <button className={softButton} onClick={() => navigate('library')}><Icon name="grid" size={17}/> Mi colección</button>
+        <button className={`${softButton} w-11 px-0`} aria-label="Ajustes" title="Ajustes" onClick={() => setModal('settings')}><Icon name="gear"/></button>
         <button className={`${softButton} w-11 px-0`} aria-label="Cambiar fondo" title="Cambiar fondo" onClick={() => setModal('background')}><Icon name="landscape"/></button>
         <button className={`${softButton} w-11 px-0`} aria-label="Salir del modo grande" title="Salir del modo grande" onClick={() => setProjection(false)}><Icon name="shrink"/></button>
-      </div>}
+      </div></>}
 
       <div className={`grid items-stretch ${projection ? 'gap-2' : 'gap-5 lg:grid-cols-[minmax(0,1.78fr)_minmax(340px,1fr)]'}`}>
         <section aria-label="Caja sorpresa" className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] ${projection ? 'min-h-[clamp(17rem,56dvh,42rem)]' : 'min-h-[370px] border border-[#e5d9ee] sm:min-h-[425px]'}`} style={projection ? undefined : { background: stageBackground }}>
@@ -468,7 +586,7 @@ export default function App() {
           </div>}
           <div className={`relative mx-auto flex w-full flex-1 items-center justify-center ${projection ? 'min-h-[210px]' : 'min-h-[225px]'}`}>
             {reward ? <div className="h-[210px] w-[280px] sm:h-[260px] sm:w-[350px]"><PrizeArt collection={reward.collection} index={reward.index} dance/></div> :
-              <div className={`absolute inset-x-0 inset-y-[-10px] ${projection ? 'mx-auto max-w-[880px]' : ''}`}><BoxArt ready={finish} cracked={step > 0} sad={!!notice} urgent={urgent} bamboo={prefs.active === 0}/></div>}
+              <div className={`absolute inset-x-0 inset-y-[-10px] ${projection ? 'mx-auto max-w-[880px]' : ''}`}><BoxArt ready={finish} cracked={step > 0} sad={!!notice} urgent={urgent} bamboo={prefs.active === 0} blue={prefs.active === 2}/></div>}
             {finish && !reward && <button onClick={strike} aria-label={step ? 'Dar el segundo golpe y abrir la caja' : 'Dar el primer golpe a la caja'} className="absolute inset-3 z-10 cursor-pointer rounded-2xl"/>}
           </div>
           <div className="relative z-10 px-4 pb-6 text-center sm:pb-7" aria-live="polite">
@@ -482,7 +600,10 @@ export default function App() {
           {!projection && <div className="flex items-center gap-3"><div className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#eee7f7] text-[#704b91]"><Icon name="clock" size={22}/></div><div><h2 className="font-display text-[21px] leading-tight font-extrabold tracking-tight">Temporizador</h2><p className="text-sm font-semibold text-[#6e6076]">Tiempo de calma</p></div></div>}
           <div className={`${projection ? 'py-1' : 'mt-4 rounded-[20px] border border-[#eee7f1] bg-[#faf7fc] p-3 sm:p-4'} ${urgent ? 'text-[#226347] motion-safe:animate-[green-pulse_1s_ease-in-out_infinite]' : ''}`}>
             <div className="flex items-center justify-center gap-2 sm:gap-3">
-              <div role="timer" aria-label={`Tiempo restante ${Math.floor(seconds / 60)} minutos ${seconds % 60} segundos`} className={`font-display font-extrabold leading-none tracking-[-.07em] whitespace-nowrap tabular-nums ${projection ? 'text-[clamp(3rem,7vw,7rem)]' : 'text-[clamp(3rem,10vw,4.4rem)]'}`}>{digits}</div>
+              <div className="min-w-0 text-center">
+                <div role="timer" aria-label={`Tiempo restante ${Math.floor(seconds / 60)} minutos ${seconds % 60} segundos`} className={`font-display font-extrabold leading-none tracking-[-.07em] whitespace-nowrap tabular-nums ${projection ? 'text-[clamp(3rem,7vw,7rem)]' : 'text-[clamp(2.65rem,9vw,4.4rem)]'}`}>{digits}</div>
+                {!finish && <button className="min-h-11 rounded-lg px-2 text-sm font-extrabold text-[#60447d] underline decoration-[#9b7db4] underline-offset-4 hover:bg-white/60" onClick={editTime}>Editar minutos</button>}
+              </div>
               {!projection && <div className="ml-2 flex flex-col gap-1">
                 <button className={`${softButton} w-11 px-0`} aria-label="Añadir 30 segundos" title="Añadir 30 segundos" disabled={finish || duration >= 7200} onClick={() => adjust(30)}><Icon name="plus" size={17}/></button>
                 <button className={`${softButton} w-11 px-0`} aria-label="Restar 30 segundos" title="Restar 30 segundos" disabled={finish || duration <= 30} onClick={() => adjust(-30)}><Icon name="minus" size={17}/></button>
@@ -494,11 +615,13 @@ export default function App() {
             {(!finish || reward) && <button className={`${primary} flex-1 whitespace-nowrap`} onClick={reward ? reset : toggleTimer}><Icon name={running ? 'pause' : 'play'} size={17}/>{reward ? 'Preparar siguiente caja' : running ? 'Pausar' : seconds === duration ? 'Iniciar' : 'Continuar'}</button>}
             {finish && !reward && <button className={`${primary} flex-1`} onClick={strike}><Icon name="gift" size={17}/>{step ? 'Segundo golpe' : 'Primer golpe'}</button>}
             <button className={softButton} onClick={() => setModal('reset')}><Icon name="reset" size={17}/> Reiniciar</button>
+            {!finish && <button className={`${softButton} grow`} onClick={addExtraTime} aria-label="Añadir un minuto extra a esta ronda"><Icon name="plus" size={17}/> 1 min extra</button>}
           </div>
           {!projection && <div className="mt-auto pt-4">
             <button onClick={() => setModal('settings')} className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-[#e7eee8] bg-[#f2f7f2] px-3 text-left text-sm font-extrabold text-[#355f50] hover:bg-[#e8f2eb]"><Icon name={mic ? 'mic' : 'noMic'} size={17}/>{mic ? 'Micrófono activo' : 'Modo manual · Sin micrófono'}<span className="ml-auto"><Icon name="arrow" size={15}/></span></button>
             {mic && prefs.meter && <div className="mt-3"><p className="mb-1 text-sm font-semibold">Volumen actual: {volume}%</p>{volumeBar}</div>}
           </div>}
+          {projection && mic && prefs.meter && <div className="mt-3"><p className="mb-1 text-sm font-semibold">Volumen actual: {volume}%</p>{volumeBar}</div>}
         </section>
       </div>
 
@@ -513,13 +636,13 @@ export default function App() {
         </section>
       </>}
     </main> : <main className="mx-auto max-w-[1320px] px-4 pt-8 pb-9 sm:px-8">
-      <button className={softButton} onClick={() => navigate('class')}><Icon name="back" size={17}/> Volver al aula</button>
+      <div className="flex flex-wrap justify-between gap-2"><button className={softButton} onClick={() => navigate('class')}><Icon name="back" size={17}/> {projection ? 'Volver a la pantalla grande' : 'Volver al aula'}</button>{projection && <button className={softButton} onClick={() => setProjection(false)}><Icon name="shrink" size={17}/> Salir del modo grande</button>}</div>
       <div className="mt-5 rounded-[28px] border border-[#e5d9ee] p-5 sm:p-8" style={{ background: stageBackground }}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> Álbum de sorpresas</p>
           <h1 ref={library} tabIndex={-1} className="font-display text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">Mi vitrina</h1>
           <p className="mt-2 text-base font-semibold text-[#5e4b6c]">{totalOwned ? 'Pulsa un personaje descubierto para verlo saltar.' : 'Las figuras son un secreto hasta que las encuentres en una caja.'}</p></div>
-          <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#654687]">{totalOwned} / 60 en total</span>
+          <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#654687]">{totalOwned} / 60 en total</span><a className={softButton} href="#jardin"><Icon name="landscape" size={17}/> Ir al jardín</a></div>
         </div>
       </div>
       <section className={`${card} mt-5 p-4 sm:p-6`} aria-label="Estantes de la vitrina">
@@ -531,16 +654,17 @@ export default function App() {
           {collections[shelf].characters.map((name, index) => <div key={`${shelf}-${index}`} className="grid min-w-0 border-b-[5px] border-[#c9acd4] shadow-[0_5px_0_#e8dcec]"><ShelfPrize collection={shelf} index={index} name={name} count={prefs.owned[prizeKey(shelf, index)] ?? 0}/></div>)}
         </div>
       </section>
+      <Garden owned={prefs.owned} park={prefs.park} onMove={moveFigure}/>
       <footer className="mt-6 text-center text-sm font-semibold text-[#65566e]">Caja Calma · Tu colección se guarda en este navegador.</footer>
     </main>}
 
-    <dialog ref={dialog} onCancel={e => { e.preventDefault(); setModal(null) }} className={`m-auto max-h-[calc(100dvh_-_2rem)] overflow-auto border text-[#30233c] backdrop:bg-[#2a193d80] ${modal === 'reveal' ? 'h-[100dvh] max-h-none w-full max-w-none border-0 bg-[#201333]' : 'w-[calc(100%_-_2rem)] max-w-[540px] rounded-[26px] border-[#eee4f4] bg-white p-5 shadow-2xl sm:p-7'}`} aria-labelledby="dialog-title">
+    <dialog ref={dialog} onCancel={e => { e.preventDefault(); if (modal === 'reveal') leaveReveal('class'); else setModal(null) }} className={`m-auto max-h-[calc(100dvh_-_2rem)] overflow-auto border text-[#30233c] backdrop:bg-[#2a193d80] ${modal === 'reveal' ? 'h-[100dvh] max-h-none w-full max-w-none border-0 bg-[#201333]' : 'w-[calc(100%_-_2rem)] max-w-[540px] rounded-[26px] border-[#eee4f4] bg-white p-5 shadow-2xl sm:p-7'}`} aria-labelledby="dialog-title">
       {modal === 'settings' && <>
         <div className="mb-4 flex items-center justify-between gap-2"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">Ajustes del aula</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label="Cerrar ajustes"><Icon name="close"/></button></div>
         <div className="space-y-5">
           <section className="rounded-2xl border border-[#eae1ef] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-lg font-extrabold">Medidor de ruido</h3><button className={softButton} disabled={micBusy} onClick={() => void toggleMic()}><Icon name={mic ? 'mic' : 'noMic'} size={17}/>{micBusy ? 'Solicitando permiso…' : mic ? 'Desactivar' : 'Activar micrófono'}</button></div>
-            <p className="mt-2 text-sm text-[#604e6b]">La caja avanza mientras el volumen se mantiene a la izquierda de la línea ({threshold}%). Sin micrófono, tú controlas el reto.</p>
+            <p className="mt-2 text-sm text-[#604e6b]">Pulsa Activar micrófono y permite el acceso cuando te lo pida el navegador. El medidor usa el sonido real del aula, sin grabarlo ni reproducirlo. El límite del modo seleccionado es {threshold}%.</p>
             {micError && <p role="alert" className="mt-2 text-sm font-bold text-[#8b382b]">{micError}</p>}
             <label className="mt-2 flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={prefs.meter} onChange={e => change('meter', e.target.checked)} className="size-5 accent-[#67498a]"/>Mostrar en pantalla</label>
             <p className="mb-2 text-sm font-bold">{mic ? `Volumen actual: ${volume}%` : 'Volumen actual: sin micrófono'}</p>{volumeBar}
@@ -550,40 +674,69 @@ export default function App() {
           </section>
           <section><h3 className="font-display text-lg font-extrabold">Fondo de pantalla</h3>{bgChoices}</section>
           <label className="flex min-h-11 items-center gap-2 font-bold"><input type="checkbox" checked={prefs.muted} onChange={e => change('muted', e.target.checked)} className="size-5 accent-[#67498a]"/>Silenciar efectos de sonido</label>
+          <section className="rounded-2xl border border-[#ead2cc] bg-[#fff8f5] p-4">
+            <h3 className="font-display text-lg font-extrabold text-[#7c3027]">Empezar la colección de cero</h3>
+            <p className="mt-1 text-sm text-[#674a53]">Borra los personajes, los repetidos y sus posiciones en el jardín en este navegador.</p>
+            <button className={`${softButton} mt-3 text-[#7c3027]`} onClick={() => setModal('clear')}>Reiniciar colección</button>
+          </section>
         </div>
       </>}
       {modal === 'background' && <>
         <div className="flex items-center justify-between gap-3"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">Fondo de pantalla</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label="Cerrar fondos"><Icon name="close"/></button></div>
-        <div aria-hidden="true" className="mt-3 h-25 overflow-hidden rounded-2xl border border-[#e5d9ee]" style={{ background: stageBackground }}><BoxArt ready={false} cracked={false} sad={false} bamboo={prefs.active === 0}/></div>
+        <div aria-hidden="true" className="mt-3 h-25 overflow-hidden rounded-2xl border border-[#e5d9ee]" style={{ background: stageBackground }}><BoxArt ready={false} cracked={false} sad={false} bamboo={prefs.active === 0} blue={prefs.active === 2}/></div>
         {bgChoices}
       </>}
+      {modal === 'time' && <form onSubmit={e => { e.preventDefault(); applyTime() }}>
+        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">Editar tiempo del reto</h2>
+        <p id="time-help" className="mt-2 text-sm text-[#604e6b]">El nuevo tiempo reemplaza al restante. Puedes poner 0,5 para 30 segundos.</p>
+        <label className="mt-4 block text-sm font-extrabold">Minutos<input autoFocus type="number" inputMode="decimal" min=".5" max="120" step="any" required aria-describedby="time-help" value={minutes} onChange={e => setMinutes(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-3 text-base"/></label>
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" className={softButton} onClick={() => setModal(null)}>Cancelar</button><button className={primary} type="submit" disabled={finish}>Aplicar tiempo</button></div>
+      </form>}
       {(modal === 'reset' || modal === 'confirm') && <>
         <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{modal === 'reset' ? '¿Reiniciar el temporizador?' : 'Confirma el reinicio'}</h2>
         <p className="mt-2 text-[#604e6b]">{modal === 'reset' ? 'Se perderá el progreso de esta ronda. Tu colección no cambia.' : 'El temporizador volverá al tiempo configurado y quedará en pausa.'}</p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2"><button className={softButton} onClick={() => setModal(null)}>Cancelar</button><button className={primary} onClick={() => modal === 'reset' ? setModal('confirm') : reset()}>{modal === 'reset' ? 'Continuar' : 'Sí, reiniciar'}</button></div>
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button data-safe-action className={softButton} onClick={() => setModal(null)}>Cancelar</button><button className={primary} onClick={() => modal === 'reset' ? setModal('confirm') : reset()}>{modal === 'reset' ? 'Continuar' : 'Sí, reiniciar'}</button></div>
+      </>}
+      {(modal === 'clear' || modal === 'clear-confirm') && <>
+        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{modal === 'clear' ? '¿Empezar desde cero?' : '¿Borrar la colección definitivamente?'}</h2>
+        <p className="mt-2 text-[#604e6b]">{modal === 'clear' ? 'Se eliminarán los personajes de las tres colecciones y todas las figuras del jardín.' : 'No se puede deshacer. El temporizador y los demás ajustes no cambiarán.'}</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button data-safe-action className={softButton} onClick={() => setModal('settings')}>Cancelar</button><button className="min-h-11 rounded-xl bg-[#8b3c33] px-4 font-extrabold text-white hover:bg-[#74322d]" onClick={() => {
+          if (modal === 'clear') { setModal('clear-confirm'); return }
+          setPrefs(p => ({ ...p, owned: {}, park: {} })); setReward(null); setStep(0); setModal('settings')
+        }}>{modal === 'clear' ? 'Continuar' : 'Sí, borrar todo'}</button></div>
       </>}
       {modal === 'reveal' && reward && <div className="relative isolate grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8 text-center text-white" style={{ background: `radial-gradient(ellipse at 50% 42%, ${prizeTier.color}, ${theme.night} 73%)` }}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-[-24%] motion-safe:animate-[reveal-sky_7s_ease-in-out_infinite_alternate]" style={{ background: [
+          'radial-gradient(ellipse at 45% 55%, #7fdcaf33, transparent 55%)',
+          'radial-gradient(ellipse at 34% 40%, #577cf388, transparent 46%), radial-gradient(ellipse at 68% 58%, #7decf744, transparent 50%)',
+          'radial-gradient(ellipse at 25% 55%, #e268f6a0, transparent 45%), radial-gradient(ellipse at 71% 32%, #6a83ff88, transparent 53%), radial-gradient(ellipse at 62% 74%, #fb92c360, transparent 45%)',
+          'radial-gradient(ellipse at 30% 34%, #ffc862b0, transparent 50%), radial-gradient(ellipse at 72% 40%, #ef63d598, transparent 48%), radial-gradient(ellipse at 48% 75%, #62e0fc96, transparent 61%)',
+        ][rank] }}/>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex motion-reduce:hidden">
           <div style={{ background: theme.night }} className="h-full w-1/2 origin-left border-r border-white/30 animate-[curtain_.85s_.18s_cubic-bezier(.75,0,.2,1)_both]"/>
           <div style={{ background: theme.night }} className="h-full w-1/2 origin-right border-l border-white/30 animate-[curtain_.85s_.18s_cubic-bezier(.75,0,.2,1)_both]"/>
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-30 h-[min(50vh,370px)] w-[min(100vw,650px)] -translate-x-1/2 -translate-y-1/2 animate-[launch_.85s_ease-in-out_both] motion-reduce:hidden">
-          <BoxArt ready cracked sad={false} bamboo={reward.collection === 0}/>
+          <BoxArt ready cracked sad={false} bamboo={reward.collection === 0} blue={reward.collection === 2}/>
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-20 size-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ffe9b5] shadow-[0_0_35px_#ffe0a888,inset_0_0_30px_#ffe0a855] animate-[shockwave_.85s_.48s_ease-out_both] motion-reduce:hidden"/>
         {tierOf(reward.index) >= 1 && <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-20 size-[53vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#faf0ff] animate-[shockwave_1s_.65s_ease-out_both] motion-reduce:hidden"/>}
         {tierOf(reward.index) >= 2 && <div aria-hidden="true" className="pointer-events-none absolute top-[46%] left-1/2 size-[145vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[repeating-conic-gradient(from_8deg,transparent_0deg_13deg,#ffedc422_14deg_20deg,transparent_21deg_31deg)] motion-safe:animate-[spin_38s_linear_infinite]"/>}
         {tierOf(reward.index) === 3 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_22%,#d1956b33_44%,transparent_67%)] motion-safe:animate-[halo_2.6s_ease-in-out_infinite]"/>}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: [12, 22, 36, 52][tierOf(reward.index)] }, (_, i) => <span className="absolute top-[45%] left-1/2 motion-safe:animate-[firework_1.25s_ease-out_both] motion-reduce:hidden" key={i} style={{ animationDelay: `${.52 + i % 8 * .035}s`, rotate: `${i * 137.5}deg`, fontSize: `${12 + i % 5 * 6}px`, color: ['#fff4d8','#ffd58d','#efbaf6','#c9f8ef'][i % 4] }}>{i % 3 ? '✦' : '◆'}</span>)}</div>
+        {rank >= 2 && <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: rank === 3 ? 30 : 16 }, (_, i) => <span key={i} className="absolute motion-safe:animate-[star-rise_4s_ease-in-out_infinite]" style={{ left: `${(i * 31 + 7) % 100}%`, top: `${(i * 23 + 15) % 100}%`, animationDelay: `${-(i % 11) * .33}s`, color: ['#ffe799','#ebbadf','#b0efff'][i % (rank === 3 ? 3 : 2)] }}>✦</span>)}</div>}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: [12, 24, 42, 66][rank] }, (_, i) => <span className="absolute top-[45%] left-1/2 motion-safe:animate-[firework_1.45s_ease-out_both] motion-reduce:hidden" key={i} style={{ animationDelay: `${.52 + i % 8 * .065}s`, rotate: `${i * 137.5}deg`, fontSize: `${12 + i % 5 * (4 + rank * 2)}px`, color: ['#fff4d8','#ffd58d','#efbaf6','#c9f8ef','#99caff','#ff9cb9'][i % (2 + rank + Number(rank === 3))] }}>{i % 3 ? '✦' : '◆'}</span>)}</div>
         <div className="relative z-10 flex w-full max-w-xl flex-col items-center motion-safe:animate-[arrive_.75s_.62s_both]">
-          <span className="rounded-full border border-white/50 px-4 py-2 text-sm font-extrabold tracking-[.18em] uppercase" style={{ color: prizeTier.bg }}>{prizeTier.icon} {prizeTier.name}</span>
+          <span className="rounded-full border border-white/50 bg-[#201333] px-4 py-2 text-sm font-extrabold tracking-[.18em] uppercase" style={{ color: prizeTier.bg }}>{prizeTier.icon} {prizeTier.name}</span>
           <div className="relative h-[clamp(11rem,42vh,24rem)] w-full max-w-[470px]">
             <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-white/30 bg-[radial-gradient(ellipse,#f5dbff55,transparent_70%)] motion-safe:animate-[halo_2.4s_ease-in-out_infinite]"/>
             <PrizeArt collection={reward.collection} index={reward.index} dance/>
           </div>
-          <h2 id="dialog-title" className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{collections[reward.collection].characters[reward.index]}</h2>
-          <p className="mt-3 text-base font-semibold">{reward.count > 1 ? `×${reward.count} en tu colección` : '¡Nuevo personaje en tu colección!'}</p>
-          <button className="mt-7 min-h-12 rounded-xl bg-[#fff5e8] px-6 font-extrabold text-[#452957] hover:bg-white" onClick={() => setModal(null)}>Volver al aula</button>
+          <h2 id="dialog-title" className="font-display text-4xl font-extrabold tracking-tight [text-shadow:0_2px_12px_#211432] sm:text-6xl">{collections[reward.collection].characters[reward.index]}</h2>
+          <p className="mt-3 rounded-full bg-[#201333] px-3 py-1.5 text-base font-semibold">{reward.count > 1 ? `×${reward.count} en tu colección` : '¡Nuevo personaje en tu colección!'}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <button className="flex min-h-12 items-center gap-2 rounded-xl border border-white/50 bg-[#201333] px-4 font-extrabold text-white hover:bg-[#3c285c]" onClick={() => leaveReveal('library')}><Icon name="grid" size={17}/> Ver colección</button>
+            <button className="min-h-12 rounded-xl bg-[#fff5e8] px-6 font-extrabold text-[#452957] hover:bg-white" onClick={() => leaveReveal('class')}>Listo</button>
+          </div>
         </div>
       </div>}
     </dialog>
