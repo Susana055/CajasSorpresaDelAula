@@ -705,13 +705,8 @@ export default function App() {
           setPrefs(p => ({ ...p, owned: {}, park: {} })); setReward(null); setStep(0); setModal('settings')
         }}>{modal === 'clear' ? 'Continuar' : 'Sí, borrar todo'}</button></div>
       </>}
-      {modal === 'reveal' && reward && <div className="relative isolate grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8 text-center text-white" style={{ background: `radial-gradient(ellipse at 50% 42%, ${prizeTier.color}, ${theme.night} 73%)` }}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-[-24%] motion-safe:animate-[reveal-sky_7s_ease-in-out_infinite_alternate]" style={{ background: [
-          'radial-gradient(ellipse at 45% 55%, #7fdcaf33, transparent 55%)',
-          'radial-gradient(ellipse at 34% 40%, #577cf388, transparent 46%), radial-gradient(ellipse at 68% 58%, #7decf744, transparent 50%)',
-          'radial-gradient(ellipse at 25% 55%, #e268f6a0, transparent 45%), radial-gradient(ellipse at 71% 32%, #6a83ff88, transparent 53%), radial-gradient(ellipse at 62% 74%, #fb92c360, transparent 45%)',
-          'radial-gradient(ellipse at 30% 34%, #ffc862b0, transparent 50%), radial-gradient(ellipse at 72% 40%, #ef63d598, transparent 48%), radial-gradient(ellipse at 48% 75%, #62e0fc96, transparent 61%)',
-        ][rank] }}/>
+      {modal === 'reveal' && reward && <div className="relative isolate grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8 text-center text-white">
+        <RevealBackdrop rank={rank}/>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex motion-reduce:hidden">
           <div style={{ background: theme.night }} className="h-full w-1/2 origin-left border-r border-white/30 animate-[curtain_.85s_.18s_cubic-bezier(.75,0,.2,1)_both]"/>
           <div style={{ background: theme.night }} className="h-full w-1/2 origin-right border-l border-white/30 animate-[curtain_.85s_.18s_cubic-bezier(.75,0,.2,1)_both]"/>
@@ -721,14 +716,12 @@ export default function App() {
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-20 size-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ffe9b5] shadow-[0_0_35px_#ffe0a888,inset_0_0_30px_#ffe0a855] animate-[shockwave_.85s_.48s_ease-out_both] motion-reduce:hidden"/>
         {tierOf(reward.index) >= 1 && <div aria-hidden="true" className="pointer-events-none absolute top-[45%] left-1/2 z-20 size-[53vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#faf0ff] animate-[shockwave_1s_.65s_ease-out_both] motion-reduce:hidden"/>}
-        {tierOf(reward.index) >= 2 && <div aria-hidden="true" className="pointer-events-none absolute top-[46%] left-1/2 size-[145vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[repeating-conic-gradient(from_8deg,transparent_0deg_13deg,#ffedc422_14deg_20deg,transparent_21deg_31deg)] motion-safe:animate-[spin_38s_linear_infinite]"/>}
-        {tierOf(reward.index) === 3 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_22%,#d1956b33_44%,transparent_67%)] motion-safe:animate-[halo_2.6s_ease-in-out_infinite]"/>}
-        {rank >= 2 && <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: rank === 3 ? 30 : 16 }, (_, i) => <span key={i} className="absolute motion-safe:animate-[star-rise_4s_ease-in-out_infinite]" style={{ left: `${(i * 31 + 7) % 100}%`, top: `${(i * 23 + 15) % 100}%`, animationDelay: `${-(i % 11) * .33}s`, color: ['#ffe799','#ebbadf','#b0efff'][i % (rank === 3 ? 3 : 2)] }}>✦</span>)}</div>}
+        {rank >= 2 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">{Array.from({ length: rank === 3 ? 30 : 16 }, (_, i) => <span key={i} className="absolute animate-[star-rise_3.6s_ease-in-out_both]" style={{ left: `${(i * 31 + 7) % 100}%`, top: `${(i * 23 + 15) % 100}%`, animationDelay: `${.65 + (i % 11) * .065}s`, color: revealPalettes[rank].lights[i % 3] }}>✦</span>)}</div>}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: [12, 24, 42, 66][rank] }, (_, i) => <span className="absolute top-[45%] left-1/2 motion-safe:animate-[firework_1.45s_ease-out_both] motion-reduce:hidden" key={i} style={{ animationDelay: `${.52 + i % 8 * .065}s`, rotate: `${i * 137.5}deg`, fontSize: `${12 + i % 5 * (4 + rank * 2)}px`, color: ['#fff4d8','#ffd58d','#efbaf6','#c9f8ef','#99caff','#ff9cb9'][i % (2 + rank + Number(rank === 3))] }}>{i % 3 ? '✦' : '◆'}</span>)}</div>
         <div className="relative z-10 flex w-full max-w-xl flex-col items-center motion-safe:animate-[arrive_.75s_.62s_both]">
           <span className="rounded-full border border-white/50 bg-[#201333] px-4 py-2 text-sm font-extrabold tracking-[.18em] uppercase" style={{ color: prizeTier.bg }}>{prizeTier.icon} {prizeTier.name}</span>
           <div className="relative h-[clamp(11rem,42vh,24rem)] w-full max-w-[470px]">
-            <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-white/30 bg-[radial-gradient(ellipse,#f5dbff55,transparent_70%)] motion-safe:animate-[halo_2.4s_ease-in-out_infinite]"/>
+            <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-white/30 motion-safe:animate-[halo_2.25s_ease-in-out_2]" style={{ background: `radial-gradient(ellipse, ${revealPalettes[rank].lights[0]}66, transparent 70%)` }}/>
             <PrizeArt collection={reward.collection} index={reward.index} dance/>
           </div>
           <h2 id="dialog-title" className="font-display text-4xl font-extrabold tracking-tight [text-shadow:0_2px_12px_#211432] sm:text-6xl">{collections[reward.collection].characters[reward.index]}</h2>
@@ -740,5 +733,32 @@ export default function App() {
         </div>
       </div>}
     </dialog>
+  </div>
+}
+
+const revealPalettes = [
+  { base: '#0c2621', center: '#1c5848', lights: ['#a7ffcf', '#48d7a3', '#53a98b'], speed: 4.5 },
+  { base: '#0a1938', center: '#215b97', lights: ['#92ecff', '#348dff', '#6e72ee'], speed: 4.1 },
+  { base: '#220d3e', center: '#663086', lights: ['#f3b0ff', '#d653e1', '#725cff'], speed: 3.7 },
+  { base: '#321b24', center: '#854c29', lights: ['#ffe59b', '#ff68b2', '#69eeff'], speed: 3.3 },
+]
+
+function RevealBackdrop({ rank }: { rank: number }) {
+  const { base, center, lights: [hot, glow, trail], speed } = revealPalettes[rank]
+  return <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" style={{ background: `radial-gradient(ellipse at 50% 39%, ${center}, ${base} 76%)` }}>
+    <div className="absolute inset-[-40%] motion-safe:animate-[reveal-sky_ease-in-out_both]" style={{
+      animationDuration: `${speed}s`,
+      background: `radial-gradient(ellipse at 33% 48%, ${glow}cc, transparent 46%), radial-gradient(ellipse at 67% 53%, ${trail}b3, transparent 44%), radial-gradient(ellipse at 53% 26%, ${hot}99, transparent 39%)`,
+    }}/>
+    <div className="absolute inset-[-26%] motion-safe:animate-[reveal-wash_ease-out_both]" style={{
+      animationDuration: `${speed}s`,
+      background: `radial-gradient(ellipse at 70% 55%, ${hot}88, transparent 49%), radial-gradient(ellipse at 30% 55%, ${trail}aa, transparent 48%)`,
+    }}/>
+    {rank >= 1 && <div className="absolute top-[42%] left-1/2 size-[188vmax] -translate-x-1/2 -translate-y-1/2 mask-[radial-gradient(circle,transparent_6%,black_22%,transparent_66%)] motion-safe:animate-[reveal-rays_ease-out_both]" style={{
+      animationDuration: `${speed}s`,
+      background: `repeating-conic-gradient(from 20deg, transparent 0deg 18deg, ${hot}55 21deg, ${glow}22 25deg, transparent 30deg 42deg)`,
+    }}/>}
+    {rank === 3 && <div className="absolute inset-[-25%] bg-[conic-gradient(from_215deg_at_50%_45%,#ffd2624d,#ff67c84d,#8f74ff4d,#59ffdf4d,#ffd2624d)] motion-safe:animate-[legendary-spectrum_4.2s_ease-out_both]"/>}
+    <div className="absolute inset-0 bg-[linear-gradient(0deg,#120e23e6,transparent_68%),radial-gradient(ellipse_at_50%_42%,transparent_30%,#120e2366_100%)]"/>
   </div>
 }

@@ -54,8 +54,26 @@
   to { transform: translateX(59vmax) scale(.65); opacity: 0; }
 }
 @keyframes reveal-sky {
-  from { transform: translate(-5%, 3%) rotate(-9deg) scale(.95); }
-  to { transform: translate(7%, -3%) rotate(12deg) scale(1.15); }
+  0% { transform: translate(-19%, 15%) rotate(-26deg) scale(.88); }
+  38% { transform: translate(17%, -12%) rotate(28deg) scale(1.18); }
+  68% { transform: translate(-13%, -8%) rotate(-12deg) scale(1.03); }
+  100% { transform: translate(6%, 5%) rotate(8deg) scale(1.12); }
+}
+@keyframes reveal-wash {
+  0% { transform: translate(35%, -21%) rotate(20deg); opacity: .18; }
+  38% { transform: translate(-24%, 15%) rotate(-23deg); opacity: .86; }
+  75% { transform: translate(12%, -9%) rotate(12deg); opacity: .26; }
+  100% { transform: translate(-5%, 8%) rotate(-2deg); opacity: .55; }
+}
+@keyframes reveal-rays {
+  from { transform: rotate(-60deg) scale(.55); opacity: .06; }
+  35% { opacity: .95; }
+  to { transform: rotate(60deg) scale(1.12); opacity: .42; }
+}
+@keyframes legendary-spectrum {
+  from { transform: rotate(-95deg) scale(.8); opacity: .16; }
+  38% { opacity: .88; }
+  to { transform: rotate(105deg) scale(1.25); opacity: .52; }
 }
 @keyframes star-rise {
   0% { opacity: 0; transform: translateY(24px) rotate(-25deg) scale(.5); }
