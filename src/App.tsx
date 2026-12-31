@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { englishBackgrounds, englishCollections, englishPresets, englishRarities, formatTimer, translator, type Language, type Translate } from './language'
 
 const collections = [
   { name: 'Dumplings', art: '🥟', characters: ['Dumpling Azul','Dumpling Rosa','Dumpling Blanco','Dumpling Verde','Dumpling Naranja','Dumpling Morado','Dumpling Dormilón','Dumpling Sonriente','Dumpling Chocolate','Dumpling Fresa','Dumpling Sésamo Negro','Dumpling Purpurina','Dumpling Galaxia','Dumpling Matcha','Dumpling Chicle','Dumpling Cristal','Dumpling Arcoíris','Dumpling Dorado','Dumpling Diamante','Dumpling Cósmico'] },
@@ -132,89 +133,74 @@ function BoxArt({ ready, cracked, sad, urgent = false, bamboo = false, blue = fa
   </svg>
 }
 
-const dumplingColors = ['#a7cafa','#f5aabf','#fff7e8','#b6dfb5','#ffd09b','#cab3ee','#d7caf7','#ffe091','#ce9a86','#fa9bb3','#ceab8d','#f3bbe7','#8d88ce','#adc786','#ffaed5','#aee6f0','#f2a8cc','#f8cd71','#b4e5f8','#8c79cc']
-const squishyArt = ['🧈','🧀','🥜','🐾','⚽','🍓','🍉','🌈','🔵','🩷','🟢','💖','🦎','🐹','🐱','☁️','🔮','🧈','💎','🌌']
-const petArt = ['🐶','🐱','🐰','🐹','🐹','🐢','🐠','🐦','🦔','', '🦦','', '🐤','🦒','🐯','🐕','🦈','🦖','🦜','🦄']
+// Entries follow the stable collection order used for saved discoveries.
+const characterFiles: ReadonlyArray<ReadonlyArray<string | null>> = [
+  [
+    'dumpling-azul.png', 'dumpling-rosa.png', 'dumpling-blanco.png', 'dumpling-verde.png', 'dumpling-naranja.png',
+    'dumpling-morado.png', 'dumpling-dormilon.png', 'dumpling-sonriente.png', 'dumplig-choco.png', 'dumpling-fresa.png',
+    'dumpling-negro.png', 'dumpling-purpurina.png', 'dumpling-galaxia.png', 'dumpling-matcha.png', 'dumpling-chicle.png',
+    'dumpling-cristal.png', 'dumpling-arcoiris.png', 'dumpling-dorado.png', 'dumpling-diamante.png', 'dumpling-cosmico.png',
+  ],
+  [
+    'mantequilla.png', 'queso.png', 'cacahuete.png', 'patita-perro.png', 'pelota-futbol.png',
+    'fresa.png', 'sandia.png', 'arcoiris.png', 'needoh-azul.png', 'needoh-rosa.png',
+    'sol.png', 'corazon.png', 'squichy-ajolote.png', 'squichy-capibara.png', 'squichy-gato.png',
+    'nube.png', 'purpurina.png', 'mantequilla-dorada.png', 'patita-diamante.png', 'galaxia.png',
+  ],
+  [
+    'perrito.png', 'gatito.png', 'conejito.png', 'hamster.png', 'cobaya.png',
+    'tortuga.png', 'pez-payaso.png', 'pajaro.png', 'erizo.png', 'ajolote.png',
+    'nutria.png', 'ajolote-brillante.png', 'patito.png', 'jirafa.png', 'tigre.png',
+    'perro-salchicha.png', 'tiburon.png', 't-rex.png', 'loro.png', 'unicornio.png',
+  ],
+]
 
-function PetArt({ index }: { index: number }) {
-  const accent = dumplingColors[index]
-  return <g>
-    <circle cx="80" cy="57" r="44" fill={accent} opacity=".52"/>
-    <path d="M30 48q0 7-7 7 7 0 7 7 0-7 7-7-7 0-7-7Zm97 18q0 5-5 5 5 0 5 5 0-5 5-5-5 0-5-5Z" fill="#fff8dd"/>
-    {index === 9 || index === 11 ? <g stroke="#644769" strokeWidth="2.5" strokeLinejoin="round">
-      <path d="M100 71q22 0 31-19 8 24-16 34l-19-2Z" fill={index === 9 ? '#ef9dbb' : '#9cc9ea'}/>
-      <path d="M53 45 37 33l5 17-14-3 12 16-12 8 21 3m56-29 16-12-5 17 14-3-12 16 12 8-21 3" fill={index === 9 ? '#ef78a6' : '#a28adb'}/>
-      <path d="M45 64c0-19 15-27 35-27s35 8 35 27-14 30-35 30-35-11-35-30Z" fill={index === 9 ? '#ffb8cf' : '#bce7f7'}/>
-      <path d="M65 62v3m30-3v3m-21 5q6 6 12 0" fill="none" strokeLinecap="round"/>
-    </g> : <>
-      <text x="80" y="82" textAnchor="middle" fontSize={index === 15 ? 56 : 65}>{petArt[index]}</text>
-      {index === 4 && <path d="M65 80q15-13 30 0l-15 12Z" fill="#e4a85f" stroke="#674733" strokeWidth="2"/>}
-    </>}
-    {index >= 16 && <path d="M120 24q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9Z" fill="#fff0ac" stroke="#ac8151" strokeWidth="1.2"/>}
-  </g>
-}
-
-function PrizeArt({ collection, index, locked = false, dance = false }: { collection: number; index: number; locked?: boolean; dance?: boolean }) {
-  const id = useId()
-  const color = locked ? '#e8e0ef' : dumplingColors[index]
-  return <svg aria-hidden="true" viewBox="0 0 160 118" className={`h-full w-full ${dance ? 'motion-safe:animate-[dance_1.7s_ease-in-out_infinite]' : ''}`}>
-    <defs><linearGradient id={id} x2=".35" y2="1"><stop stopColor="#fff8f3"/><stop offset=".6" stopColor={color}/><stop offset="1" stopColor={color}/></linearGradient></defs>
-    <ellipse cx="80" cy="102" rx="51" ry="7" fill="#4d3266" opacity=".1"/>
-    {collection === 0 || locked ? <g>
-      {!locked && <g fill="none" stroke={color} strokeWidth="7" strokeLinecap="round"><path d="M34 77Q17 76 13 63"/><path className={dance ? 'origin-[122px_75px] motion-safe:animate-[wave_.65s_ease-in-out_infinite_alternate]' : ''} d="M124 77q19-4 20-20"/></g>}
-      <path d="M27 80c1-13 14-19 21-33C56 30 64 17 80 17c18 0 25 14 33 30 7 14 20 20 21 33 2 17-25 21-54 21s-55-4-53-21Z" fill={`url(#${id})`} stroke={locked ? '#d7cce4' : '#5a426b'} strokeWidth="2.2"/>
-      <path d="M53 54c12-5 9-19 19-27m-8 28c13-7 9-21 17-29m-6 28c11-6 12-19 14-26m-4 26c10-4 12-10 12-17m-2 19c8-3 10-7 11-11" fill="none" stroke={locked ? '#d7cce4' : '#725789'} strokeOpacity=".55" strokeWidth="2.5" strokeLinecap="round"/>
-      {!locked && <>
-        <ellipse cx="54" cy="77" rx="8" ry="4.5" fill="#f092aa"/><ellipse cx="106" cy="77" rx="8" ry="4.5" fill="#f092aa"/>
-        <path d={index === 6 ? 'M61 70q4 5 8 0m22 0q4 5 8 0' : 'M65 67v4m30-4v4'} stroke="#38274d" strokeWidth="4.5" strokeLinecap="round" fill="none"/>
-        <path d="M75 76q5 7 10 0" stroke="#38274d" strokeWidth="2.4" strokeLinecap="round" fill="none"/>
-        {index >= 11 && <g fill="#fff8e3"><path d="M112 31q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9Zm-63 23q0 6-6 6 6 0 6 6 0-6 6-6-6 0-6-6Z"/><circle cx="99" cy="55" r="2.6"/><circle cx="119" cy="67" r="2.5"/></g>}
-        {index === 9 && <g><path d="M75 23q-9-11-18-7 0 9 18 11m1-2q5-13 17-13 1 9-17 15" fill="#689d64"/><path d="M65 33l2 3m26 2 2 3m-41 7 2 3" stroke="#fff1b5" strokeWidth="2.8" strokeLinecap="round"/></g>}
-        {index === 10 && <path d="m74 36 2 3m14-5-1 4m-26 8 1 3m29-4 3 2m7 3-2 3" stroke="#544454" strokeWidth="3.2" strokeLinecap="round"/>}
-        {index === 16 && <path d="M39 84q40 16 82 0" stroke="#fcce75" strokeWidth="4" fill="none" />}
-        {index >= 17 && <path d="m72 16 8-8 8 8-8 9z" fill={index === 17 ? '#ffe799' : '#d5fbff'} stroke="#8e6ead" strokeWidth="1.4"/>}
-      </>}
-    </g> : collection === 2 ? <PetArt index={index}/> : <>
-      <path d="M34 72c0-27 19-49 46-49s46 22 46 49c0 20-18 29-46 29s-46-9-46-29Z" fill={`url(#${id})`} stroke="#9073ac" strokeWidth="2.5"/>
-      <text x="80" y="77" textAnchor="middle" fontSize="45">{squishyArt[index]}</text>
-    </>}
-  </svg>
+function PrizeArt({ collection, index, dance = false, idle = false }: { collection: number; index: number; dance?: boolean; idle?: boolean }) {
+  const file = characterFiles[collection][index]
+  const [failed, setFailed] = useState<string | null>(null)
+  const motion = dance ? 'motion-safe:animate-[character-float_2.6s_ease-in-out_infinite]' : idle ? 'motion-safe:animate-[character-float_3.6s_ease-in-out_infinite]' : ''
+  const delay = idle ? `${-(index % 7) * .4}s` : undefined
+  if (file && failed !== file) return <img src={`${import.meta.env.BASE_URL}personajes/${encodeURIComponent(file)}`} alt="" draggable={false} decoding="async" loading={idle ? 'lazy' : 'eager'} onError={() => setFailed(file)} className={`size-full object-contain ${motion}`} style={{ animationDelay: delay }}/>
+  return <div aria-hidden="true" className={`grid size-full place-items-center ${motion}`} style={{ animationDelay: delay }}>
+    <div className="grid aspect-square h-[72%] max-w-full place-items-center rounded-full border border-[#d8c4e8] bg-[#f5ebfc] text-[#694787]"><Icon name="spark" size={28}/></div>
+  </div>
 }
 
 const card = 'rounded-[26px] border border-[#eae3ef] bg-white shadow-[0_3px_0_#ece5ef66]'
 const softButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e9e0f0] bg-white px-3 font-bold text-[#594568] transition hover:bg-[#f4edf8] disabled:cursor-not-allowed disabled:text-[#796b85]'
 const primary = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#286653] px-4 font-bold text-white shadow-[0_3px_0_#1f4e40] transition hover:bg-[#205846] active:translate-y-0.5 active:shadow-none'
 
-function CollectionChoice({ selected, onChoose }: { selected: number; onChoose: (value: number) => void }) {
-  return <div role="group" aria-label="Colecciones" className="flex flex-wrap gap-2">
-    {collections.map((item, i) => <button key={item.name} aria-pressed={selected === i} onClick={() => onChoose(i)} className={`min-h-11 rounded-xl border px-3 text-sm font-extrabold sm:px-4 ${selected === i ? 'border-[#cdb8e4] bg-[#efe6f8] text-[#634185]' : 'border-[#ede7ef] bg-white text-[#65566e] hover:bg-[#f8f3fa]'}`}><span aria-hidden="true" className="mr-1.5">{item.art}</span>{item.name}</button>)}
+function CollectionChoice({ selected, onChoose, language, t }: { selected: number; onChoose: (value: number) => void; language: Language; t: Translate }) {
+  return <div role="group" aria-label={t('collections')} className="flex flex-wrap gap-2">
+    {collections.map((item, i) => <button key={item.name} aria-pressed={selected === i} onClick={() => onChoose(i)} className={`min-h-11 rounded-xl border px-3 text-sm font-extrabold sm:px-4 ${selected === i ? 'border-[#cdb8e4] bg-[#efe6f8] text-[#634185]' : 'border-[#ede7ef] bg-white text-[#65566e] hover:bg-[#f8f3fa]'}`}><span aria-hidden="true" className="mr-1.5">{item.art}</span>{(language === 'en' ? englishCollections[i] : item).name}</button>)}
   </div>
 }
 
-function ShelfPrize({ collection, index, name, count }: { collection: number; index: number; name: string; count: number }) {
+function ShelfPrize({ collection, index, name, count, language, t }: { collection: number; index: number; name: string; count: number; language: Language; t: Translate }) {
   const [hop, setHop] = useState(0)
   const [jumping, setJumping] = useState(false)
   const tier = rarities[tierOf(index)]
   const contents = <>
     <div className="absolute top-2.5 right-2.5 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-[#705b82]">{count ? `×${count}` : <Icon name="lock" size={14}/>}</div>
-    {count ? <div className="h-23 w-full max-w-[122px]" key={hop}><div onAnimationEnd={() => setJumping(false)} className={`size-full ${jumping ? 'motion-safe:animate-[shelf-hop_.76s_ease_both]' : ''}`}><PrizeArt collection={collection} index={index}/></div></div> : <div aria-hidden="true" className="grid h-23 place-items-center"><span className="grid size-12 place-items-center rounded-full border border-dashed border-[#c5b2d5] bg-[#eee6f5] font-display text-2xl font-extrabold text-[#755c89]">?</span></div>}
-    <span className="mb-1.5 text-sm font-extrabold leading-tight">{count ? name : 'Por descubrir'}</span>
-    <span className="mt-auto rounded-full px-2 py-0.5 text-xs font-bold" style={{ color: tier.color, background: tier.bg }}>{tier.icon} {tier.name}</span>
+    {count ? <div className="h-23 w-full max-w-[122px]" key={hop}><div onAnimationEnd={() => setJumping(false)} className={`size-full ${jumping ? 'motion-safe:animate-[shelf-hop_.76s_ease_both]' : ''}`}><PrizeArt collection={collection} index={index} idle/></div></div> : <div aria-hidden="true" className="grid h-23 place-items-center"><span className="grid size-12 place-items-center rounded-full border border-dashed border-[#c5b2d5] bg-[#eee6f5] font-display text-2xl font-extrabold text-[#755c89]">?</span></div>}
+    <span className="mb-1.5 text-sm font-extrabold leading-tight">{count ? name : t('undiscovered')}</span>
+    <span className="mt-auto rounded-full px-2 py-0.5 text-xs font-bold" style={{ color: tier.color, background: tier.bg }}>{tier.icon} {language === 'en' ? englishRarities[tierOf(index)] : tier.name}</span>
   </>
   const tile = 'relative flex min-h-[150px] min-w-0 flex-col items-center rounded-t-2xl rounded-b-md border border-[#e8deee] bg-gradient-to-b from-white to-[#f6eff8] px-2 py-2.5 text-center'
-  return count ? <button className={`${tile} transition hover:border-[#b39cca] hover:from-[#fdf8ff]`} aria-label={`${name}, ${count} en tu colección. Haz que salte.`} onClick={() => { setJumping(true); setHop(value => value + 1) }}>{contents}</button> : <div className={tile}>{contents}</div>
+  return count ? <button className={`${tile} transition hover:border-[#b39cca] hover:from-[#fdf8ff]`} aria-label={`${name}, ${count} ${t('inCollection')}. ${t('jump')}`} onClick={() => { setJumping(true); setHop(value => value + 1) }}>{contents}</button> : <div className={tile}>{contents}</div>
 }
 
 type Point = { x: number; y: number }
-type Preferences = { active: number; bg: number; muted: boolean; preset: number; meter: boolean; penalty: 'add' | 'reset'; owned: Record<string, number>; park: Record<string, Point> }
-const defaults: Preferences = { active: 0, bg: 0, muted: false, preset: 0, meter: true, penalty: 'add', owned: {}, park: {} }
+type Preferences = { language: Language; active: number; bg: number; muted: boolean; preset: number; meter: boolean; penalty: 'add' | 'reset'; owned: Record<string, number>; park: Record<string, Point> }
+const defaults: Preferences = { language: 'es', active: 0, bg: 0, muted: false, preset: 0, meter: true, penalty: 'add', owned: {}, park: {} }
 
 function parkPoint(x: number, y: number): Point {
   return { x: Math.min(87, Math.max(13, x)), y: Math.min(84, Math.max(18, y)) }
 }
 
-function Garden({ owned, park, onMove }: { owned: Preferences['owned']; park: Preferences['park']; onMove: (key: string, point?: Point) => void }) {
-  const figures = collections.flatMap((item, collection) => item.characters.map((name, index) => ({ name, collection, index, key: prizeKey(collection, index) })).filter(item => owned[item.key]))
+function Garden({ owned, park, onMove, language, t }: { owned: Preferences['owned']; park: Preferences['park']; onMove: (key: string, point?: Point) => void; language: Language; t: Translate }) {
+  const localized = language === 'en' ? englishCollections : collections
+  const figures = localized.flatMap((item, collection) => item.characters.map((name, index) => ({ name, collection, index, key: prizeKey(collection, index) })).filter(item => owned[item.key]))
   const [pick, setPick] = useState('')
   const [walking, setWalking] = useState(true)
   const [drag, setDrag] = useState<{ key: string; point: Point } | null>(null)
@@ -227,13 +213,13 @@ function Garden({ owned, park, onMove }: { owned: Preferences['owned']; park: Pr
   }
   return <section id="jardin" tabIndex={-1} aria-labelledby="garden-title" className={`${card} mt-5 scroll-mt-4 p-4 sm:p-6`}>
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 id="garden-title" className="font-display text-2xl font-extrabold">El jardín</h2><p className="mt-1 text-sm font-semibold text-[#5e4b6c]">{figures.length ? 'Coloca una figura y muévela arrastrándola o con las flechas del teclado.' : 'Abre tu primera caja para llenar este jardín de figuras.'}</p></div>
-      <button className={softButton} aria-pressed={walking} onClick={() => setWalking(value => !value)}><Icon name={walking ? 'pause' : 'play'} size={16}/>{walking ? 'Pausar paseo' : 'Dejar pasear'}</button>
+      <div><h2 id="garden-title" className="font-display text-2xl font-extrabold">{t('garden')}</h2><p className="mt-1 text-sm font-semibold text-[#5e4b6c]">{t(figures.length ? 'gardenHelp' : 'gardenEmpty')}</p></div>
+      <button className={softButton} aria-pressed={walking} onClick={() => setWalking(value => !value)}><Icon name={walking ? 'pause' : 'play'} size={16}/>{t(walking ? 'pauseWalk' : 'resumeWalk')}</button>
     </div>
     <div className="mt-4 flex flex-wrap items-end gap-2">
-      <label className="min-w-0 text-sm font-extrabold">Figura descubierta<select value={selected?.key ?? ''} onChange={e => setPick(e.target.value)} disabled={!figures.length} className="mt-1 block min-h-11 max-w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-3 text-sm font-semibold"><option value="">Elige una figura</option>{figures.map(figure => <option key={figure.key} value={figure.key}>{figure.name} · {collections[figure.collection].name}</option>)}</select></label>
-      <button className={softButton} disabled={!selected || !!park[pick]} onClick={() => onMove(pick, parkPoint(24 + (Object.keys(park).length * 23) % 58, 53 + (Object.keys(park).length * 11) % 29))}><Icon name="plus" size={16}/> Colocar</button>
-      {selected && park[pick] && <button className={softButton} onClick={() => onMove(pick)}>Quitar del jardín</button>}
+      <label className="min-w-0 text-sm font-extrabold">{t('discoveredFigure')}<select value={selected?.key ?? ''} onChange={e => setPick(e.target.value)} disabled={!figures.length} className="mt-1 block min-h-11 max-w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-3 text-sm font-semibold"><option value="">{t('selectFigure')}</option>{figures.map(figure => <option key={figure.key} value={figure.key}>{figure.name} · {localized[figure.collection].name}</option>)}</select></label>
+      <button className={softButton} disabled={!selected || !!park[pick]} onClick={() => onMove(pick, parkPoint(24 + (Object.keys(park).length * 23) % 58, 53 + (Object.keys(park).length * 11) % 29))}><Icon name="plus" size={16}/> {t('place')}</button>
+      {selected && park[pick] && <button className={softButton} onClick={() => onMove(pick)}>{t('removeGarden')}</button>}
     </div>
     <div ref={board} className="relative mt-4 h-[clamp(230px,43vw,390px)] overflow-hidden rounded-[22px] border border-[#d7e4d8] bg-[#edf7ed]">
       <svg aria-hidden="true" viewBox="0 0 960 390" preserveAspectRatio="none" className="absolute inset-0 size-full">
@@ -248,7 +234,7 @@ function Garden({ owned, park, onMove }: { owned: Preferences['owned']; park: Pr
       {figures.filter(figure => park[figure.key]).map(figure => {
         const moving = drag?.key === figure.key
         const point = moving ? drag.point : park[figure.key]
-        return <button key={figure.key} aria-label={`${figure.name}. Usa las flechas para mover la figura.`} title={figure.name} className={`absolute grid h-[64px] w-[72px] -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-xl sm:h-[80px] sm:w-[92px] ${moving ? 'z-20 cursor-grabbing' : 'cursor-grab'}`} style={{ left: `${point.x}%`, top: `${point.y}%`, zIndex: moving ? 100 : Math.round(point.y) }} onPointerDown={e => {
+        return <button key={figure.key} aria-label={`${figure.name}. ${t('moveKeys')}`} title={figure.name} className={`absolute grid h-[64px] w-[72px] -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-xl sm:h-[80px] sm:w-[92px] ${moving ? 'z-20 cursor-grabbing' : 'cursor-grab'}`} style={{ left: `${point.x}%`, top: `${point.y}%`, zIndex: moving ? 100 : Math.round(point.y) }} onPointerDown={e => {
           if (e.button !== 0 || pointer.current) return
           e.currentTarget.setPointerCapture(e.pointerId); pointer.current = { id: e.pointerId, key: figure.key }
           setPick(figure.key); setDrag({ key: figure.key, point: park[figure.key] })
@@ -278,8 +264,15 @@ function load(): Preferences {
 
 export default function App() {
   const [prefs, setPrefs] = useState(load)
+  const language = prefs.language === 'en' ? 'en' : 'es'
+  const t = translator(language)
+  const localized = language === 'en' ? englishCollections : collections
   const change = <K extends keyof Preferences,>(key: K, value: Preferences[K]) => setPrefs(p => ({ ...p, [key]: value }))
   useEffect(() => { try { localStorage.setItem('caja-calma-v1', JSON.stringify(prefs)) } catch { /* storage unavailable */ } }, [prefs])
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.title = translator(language)('pageTitle')
+  }, [language])
   const [duration, setDuration] = useState(600)
   const [seconds, setSeconds] = useState(600)
   const [running, setRunning] = useState(false)
@@ -297,11 +290,11 @@ export default function App() {
   const classroom = useRef<HTMLHeadingElement>(null)
   const [mic, setMic] = useState(false)
   const [micBusy, setMicBusy] = useState(false)
-  const [micError, setMicError] = useState('')
+  const [micError, setMicError] = useState<'' | 'micUnavailable' | 'micDisconnected' | 'micDenied' | 'micMissing' | 'micFailed'>('')
   const [volume, setVolume] = useState(0)
   const [baseline, setBaseline] = useState(0)
   const [calibrating, setCalibrating] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<'' | 'noiseAdded' | 'noiseReset' | 'extraAdded'>('')
   const audio = useRef<AudioContext | null>(null)
   const input = useRef<{ context: AudioContext; stream: MediaStream; analyser: AnalyserNode; source: MediaStreamAudioSourceNode } | null>(null)
   const loudSince = useRef(0)
@@ -316,6 +309,8 @@ export default function App() {
   const stageBackground = `radial-gradient(ellipse at 50% 47%, ${theme.light} 0%, ${theme.color} 69%, ${theme.dark} 130%)`
   const prizeTier = reward ? tiers(reward.index) : rarities[0]
   const rank = reward ? tierOf(reward.index) : 0
+  const rarityName = (i: number) => language === 'en' ? englishRarities[i] : rarities[i].name
+  const rewardName = reward ? localized[reward.collection].characters[reward.index] : ''
   function tiers(index: number) { return rarities[tierOf(index)] }
 
   function chime(rank: number) {
@@ -393,10 +388,10 @@ export default function App() {
       loudSince.current = 0
       if (prefs.penalty === 'add') {
         setDeadline(previous => previous + 60000)
-        setNotice('Mucho ruido: añadimos 1 minuto.')
+        setNotice('noiseAdded')
       } else {
         setDeadline(now + duration * 1000)
-        setNotice('Mucho ruido: reiniciamos el tiempo.')
+        setNotice('noiseReset')
       }
     }, 100)
     return () => window.clearInterval(timer)
@@ -415,7 +410,7 @@ export default function App() {
   async function toggleMic() {
     setMicError('')
     if (mic) { stopMic(); return }
-    if (!navigator.mediaDevices?.getUserMedia) { setMicError('Abre la página en HTTPS para usar el micrófono. Si no está disponible, puedes seguir en modo manual.'); return }
+    if (!navigator.mediaDevices?.getUserMedia) { setMicError('micUnavailable'); return }
     setMicBusy(true)
     let stream: MediaStream | undefined
     let context: AudioContext | undefined
@@ -433,7 +428,7 @@ export default function App() {
       const activeStream = stream
       stream.getAudioTracks().forEach(track => track.addEventListener('ended', () => {
         if (input.current?.stream !== activeStream) return
-        stopMic(); setMicError('El micrófono se ha desconectado. Vuelve a activarlo o sigue en modo manual.')
+        stopMic(); setMicError('micDisconnected')
       }, { once: true }))
       setMic(true)
     } catch (error) {
@@ -441,7 +436,7 @@ export default function App() {
       if (context) void context.close()
       if (alive.current) {
         const kind = error instanceof DOMException ? error.name : ''
-        setMicError(kind === 'NotAllowedError' ? 'El navegador bloqueó el micrófono. Revisa los permisos del sitio. Si la vista previa lo bloquea, abre la página publicada en una pestaña propia.' : kind === 'NotFoundError' ? 'No se encontró un micrófono en este dispositivo. Puedes seguir en modo manual.' : 'No se pudo activar el micrófono. Comprueba que esté conectado y disponible.')
+        setMicError(kind === 'NotAllowedError' ? 'micDenied' : kind === 'NotFoundError' ? 'micMissing' : 'micFailed')
       }
     } finally { if (alive.current) setMicBusy(false) }
   }
@@ -483,7 +478,7 @@ export default function App() {
     if (finish) return
     if (running) setDeadline(previous => previous + 60000)
     setSeconds(previous => previous + 60)
-    setNotice('Se añadió 1 minuto al reto.')
+    setNotice('extraAdded')
   }
 
   function editTime() {
@@ -529,7 +524,7 @@ export default function App() {
 
   const digits = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
   const progress = Math.min(100, Math.round(seconds / duration * 100))
-  const bgChoices = <div className="mt-2 flex flex-wrap gap-2">{backgrounds.map((item, i) => <button key={item.name} aria-pressed={prefs.bg === i} className={`flex min-h-11 items-center gap-2 rounded-xl border bg-white px-3 text-sm font-bold ${prefs.bg === i ? 'border-[#775390] ring-1 ring-[#775390]' : 'border-[#e8dfef]'}`} onClick={() => change('bg', i)}><span aria-hidden="true" className="size-4 rounded-full border border-black/15" style={{ background: item.color }}/>{item.name}</button>)}</div>
+  const bgChoices = <div className="mt-2 flex flex-wrap gap-2">{backgrounds.map((item, i) => <button key={item.name} aria-pressed={prefs.bg === i} className={`flex min-h-11 items-center gap-2 rounded-xl border bg-white px-3 text-sm font-bold ${prefs.bg === i ? 'border-[#775390] ring-1 ring-[#775390]' : 'border-[#e8dfef]'}`} onClick={() => change('bg', i)}><span aria-hidden="true" className="size-4 rounded-full border border-black/15" style={{ background: item.color }}/>{language === 'en' ? englishBackgrounds[i] : item.name}</button>)}</div>
   function navigate(target: 'class' | 'library') {
     if (target === 'library' && view !== 'library') setShelf(prefs.active)
     setView(target)
@@ -543,167 +538,170 @@ export default function App() {
     reset()
     navigate(target)
   }
-  const volumeBar = <div role="meter" aria-label="Volumen ambiente" aria-valuemin={0} aria-valuemax={100} aria-valuenow={volume} className="relative h-2.5 rounded-full bg-[#eeeaf2]">
+  const volumeBar = <div role="meter" aria-label={t('ambientVolume')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={volume} className="relative h-2.5 rounded-full bg-[#eeeaf2]">
     <div className={`h-full rounded-full transition-[width] ${volume > threshold ? 'bg-[#ae513b]' : 'bg-[#579b7f]'}`} style={{ width: `${volume}%` }} />
-    <div title={`Límite ${threshold}%`} className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-[#71568b]" style={{ left: `${threshold}%` }} />
+    <div title={`${t('limit')} ${threshold}%`} className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-[#71568b]" style={{ left: `${threshold}%` }} />
   </div>
 
   return <div className="min-h-screen bg-[#fbf9f6] text-[#30233c]" style={projection ? { background: stageBackground } : undefined}>
     {!projection && <header className="border-b border-[#ece5ed] bg-[#fffdfb]">
       <div className="mx-auto flex min-h-[76px] max-w-[1320px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2 sm:px-8">
-        <button type="button" onClick={() => navigate('class')} className="flex min-h-11 items-center gap-3 text-left"><Logo/><span><span className="block font-display text-[21px] leading-tight font-extrabold tracking-tight">Caja Calma<span className="text-[#815ca9]">.</span></span><span className="block text-sm font-semibold text-[#65566e]">Un ratito de calma, una sorpresa</span></span></button>
-        <nav aria-label="Navegación principal" className="flex items-center gap-1 sm:gap-2">
-          <button className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold ${view === 'class' ? 'bg-[#f0e8f7] text-[#66438d]' : 'text-[#5e5068] hover:bg-[#f3edf6]'}`} aria-current={view === 'class' ? 'page' : undefined} onClick={() => navigate('class')}><Icon name="clock" size={17}/> <span>Aula</span></button>
-          <button className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold ${view === 'library' ? 'bg-[#f0e8f7] text-[#66438d]' : 'text-[#5e5068] hover:bg-[#f3edf6]'}`} aria-current={view === 'library' ? 'page' : undefined} onClick={() => navigate('library')}><Icon name="grid" size={17}/> <span>Mi colección</span></button>
+        <button type="button" onClick={() => navigate('class')} className="flex min-h-11 items-center gap-3 text-left"><Logo/><span><span className="block font-display text-[21px] leading-tight font-extrabold tracking-tight">Caja Calma<span className="text-[#815ca9]">.</span></span><span className="block text-sm font-semibold text-[#65566e]">{t('tagline')}</span></span></button>
+        <nav aria-label={t('navigation')} className="flex items-center gap-1 sm:gap-2">
+          <button className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold ${view === 'class' ? 'bg-[#f0e8f7] text-[#66438d]' : 'text-[#5e5068] hover:bg-[#f3edf6]'}`} aria-current={view === 'class' ? 'page' : undefined} onClick={() => navigate('class')}><Icon name="clock" size={17}/> <span>{t('classroom')}</span></button>
+          <button className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold ${view === 'library' ? 'bg-[#f0e8f7] text-[#66438d]' : 'text-[#5e5068] hover:bg-[#f3edf6]'}`} aria-current={view === 'library' ? 'page' : undefined} onClick={() => navigate('library')}><Icon name="grid" size={17}/> <span>{t('collection')}</span></button>
         </nav>
         <div className="flex items-center gap-2">
-          <button className={`${softButton} w-11 px-0`} aria-label={prefs.muted ? 'Activar sonidos' : 'Silenciar efectos'} aria-pressed={prefs.muted} title={prefs.muted ? 'Activar sonidos' : 'Silenciar efectos'} onClick={() => change('muted', !prefs.muted)}><Icon name={prefs.muted ? 'mute' : 'sound'}/></button>
-          <button className={`${softButton} w-11 px-0`} aria-label="Cambiar fondo" title="Cambiar fondo" onClick={() => setModal('background')}><Icon name="landscape"/></button>
-          <button className={`${softButton} w-11 px-0`} aria-label="Modo grande" title="Modo grande" onClick={() => { setView('class'); setProjection(true); window.scrollTo(0, 0) }}><Icon name="expand"/></button>
-          <button className={`${softButton} w-11 px-0`} aria-label="Ajustes" title="Ajustes" onClick={() => setModal('settings')}><Icon name="gear"/></button>
+          <div role="group" aria-label={t('language')} className="flex rounded-xl border border-[#e9e0f0] bg-[#faf7fc]">
+            {(['es', 'en'] as const).map(option => <button key={option} type="button" lang={option} aria-label={option === 'es' ? 'Español' : 'English'} aria-pressed={language === option} onClick={() => change('language', option)} className={`min-h-11 min-w-11 rounded-[10px] text-sm font-extrabold ${language === option ? 'bg-[#eee4f6] text-[#583876]' : 'text-[#65566e] hover:bg-[#f4edf8]'}`}>{option.toUpperCase()}</button>)}
+          </div>
+          <button className={`${softButton} w-11 px-0`} aria-label={t(prefs.muted ? 'enableSound' : 'mute')} aria-pressed={prefs.muted} title={t(prefs.muted ? 'enableSound' : 'mute')} onClick={() => change('muted', !prefs.muted)}><Icon name={prefs.muted ? 'mute' : 'sound'}/></button>
+          <button className={`${softButton} w-11 px-0`} aria-label={t('changeBackground')} title={t('changeBackground')} onClick={() => setModal('background')}><Icon name="landscape"/></button>
+          <button className={`${softButton} w-11 px-0`} aria-label={t('projection')} title={t('projection')} onClick={() => { setView('class'); setProjection(true); window.scrollTo(0, 0) }}><Icon name="expand"/></button>
+          <button className={`${softButton} w-11 px-0`} aria-label={t('settings')} title={t('settings')} onClick={() => setModal('settings')}><Icon name="gear"/></button>
         </div>
       </div>
     </header>}
 
     {view === 'class' ? <main className={`mx-auto max-w-[1320px] px-4 pb-9 sm:px-8 ${projection ? 'flex min-h-screen flex-col justify-center pt-16 sm:pt-10' : 'pt-8 sm:pt-9'}`}>
       {!projection && <div className="mb-6">
-        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> El rincón de la calma</div>
-        <h1 ref={classroom} tabIndex={-1} className="font-display text-[35px] leading-[1.1] font-extrabold tracking-[-.04em] sm:text-[47px]">La caja misteriosa</h1>
-        <p className="mt-2 text-[16px] font-semibold text-[#65566e]">Un reto de calma en equipo. Cuando termine el tiempo, ¡habrá una sorpresa!</p>
+        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> {t('calmCorner')}</div>
+        <h1 ref={classroom} tabIndex={-1} className="font-display text-[35px] leading-[1.1] font-extrabold tracking-[-.04em] sm:text-[47px]">{t('mystery')}</h1>
+        <p className="mt-2 text-[16px] font-semibold text-[#65566e]">{t('intro')}</p>
       </div>}
-      {projection && <><h1 ref={classroom} tabIndex={-1} className="sr-only">Aula en modo grande</h1><div className="fixed top-3 right-3 z-20 flex gap-2">
-        <button className={softButton} onClick={() => navigate('library')}><Icon name="grid" size={17}/> Mi colección</button>
-        <button className={`${softButton} w-11 px-0`} aria-label="Ajustes" title="Ajustes" onClick={() => setModal('settings')}><Icon name="gear"/></button>
-        <button className={`${softButton} w-11 px-0`} aria-label="Cambiar fondo" title="Cambiar fondo" onClick={() => setModal('background')}><Icon name="landscape"/></button>
-        <button className={`${softButton} w-11 px-0`} aria-label="Salir del modo grande" title="Salir del modo grande" onClick={() => setProjection(false)}><Icon name="shrink"/></button>
+      {projection && <><h1 ref={classroom} tabIndex={-1} className="sr-only">{t('projectionClass')}</h1><div className="fixed top-3 right-3 z-20 flex gap-2">
+        <button className={softButton} onClick={() => navigate('library')}><Icon name="grid" size={17}/> {t('collection')}</button>
+        <button className={`${softButton} w-11 px-0`} aria-label={t('settings')} title={t('settings')} onClick={() => setModal('settings')}><Icon name="gear"/></button>
+        <button className={`${softButton} w-11 px-0`} aria-label={t('changeBackground')} title={t('changeBackground')} onClick={() => setModal('background')}><Icon name="landscape"/></button>
+        <button className={`${softButton} w-11 px-0`} aria-label={t('exitProjection')} title={t('exitProjection')} onClick={() => setProjection(false)}><Icon name="shrink"/></button>
       </div></>}
 
       <div className={`grid items-stretch ${projection ? 'gap-2' : 'gap-5 lg:grid-cols-[minmax(0,1.78fr)_minmax(340px,1fr)]'}`}>
-        <section aria-label="Caja sorpresa" className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] ${projection ? 'min-h-[clamp(17rem,56dvh,42rem)]' : 'min-h-[370px] border border-[#e5d9ee] sm:min-h-[425px]'}`} style={projection ? undefined : { background: stageBackground }}>
+        <section aria-label={t('box')} className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] ${projection ? 'min-h-[clamp(17rem,56dvh,42rem)]' : 'min-h-[370px] border border-[#e5d9ee] sm:min-h-[425px]'}`} style={projection ? undefined : { background: stageBackground }}>
           {!projection && <div className="relative z-10 flex flex-wrap justify-between gap-2 px-4 pt-4 sm:px-5 sm:pt-5">
-            <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white bg-[#fffcffd9] px-3 text-sm font-extrabold text-[#634386]"><Icon name="gift" size={15}/> {collections[prefs.active].name}</span>
-            <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white bg-[#fffcffd9] px-3 text-sm font-bold text-[#523d65]"><span className={`size-2 rounded-full ${notice ? 'bg-[#a94d42]' : running || finish ? 'bg-[#418568]' : 'bg-[#977bb1]'}`}/>{reward ? 'Sorpresa encontrada' : finish ? 'Lista para abrir' : running ? 'Reto en marcha' : 'En espera'}</span>
+            <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white bg-[#fffcffd9] px-3 text-sm font-extrabold text-[#634386]"><Icon name="gift" size={15}/> {localized[prefs.active].name}</span>
+            <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white bg-[#fffcffd9] px-3 text-sm font-bold text-[#523d65]"><span className={`size-2 rounded-full ${notice ? 'bg-[#a94d42]' : running || finish ? 'bg-[#418568]' : 'bg-[#977bb1]'}`}/>{t(reward ? 'foundSurprise' : finish ? 'ready' : running ? 'running' : 'waiting')}</span>
           </div>}
           <div className={`relative mx-auto flex w-full flex-1 items-center justify-center ${projection ? 'min-h-[210px]' : 'min-h-[225px]'}`}>
             {reward ? <div className="h-[210px] w-[280px] sm:h-[260px] sm:w-[350px]"><PrizeArt collection={reward.collection} index={reward.index} dance/></div> :
               <div className={`absolute inset-x-0 inset-y-[-10px] ${projection ? 'mx-auto max-w-[880px]' : ''}`}><BoxArt ready={finish} cracked={step > 0} sad={!!notice} urgent={urgent} bamboo={prefs.active === 0} blue={prefs.active === 2}/></div>}
-            {finish && !reward && <button onClick={strike} aria-label={step ? 'Dar el segundo golpe y abrir la caja' : 'Dar el primer golpe a la caja'} className="absolute inset-3 z-10 cursor-pointer rounded-2xl"/>}
+            {finish && !reward && <button onClick={strike} aria-label={t(step ? 'secondTapLabel' : 'firstTapLabel')} className="absolute inset-3 z-10 cursor-pointer rounded-2xl"/>}
           </div>
           <div className="relative z-10 px-4 pb-6 text-center sm:pb-7" aria-live="polite">
-            <h2 className="font-display text-[22px] leading-tight font-extrabold tracking-tight text-[#443053] sm:text-[25px]">{reward ? collections[reward.collection].characters[reward.index] : step ? '¡Un golpe más!' : finish ? '¡Hora de abrir la caja!' : urgent ? '¡Ya casi!' : '¿Qué habrá dentro?'}</h2>
-            <p className="mt-1.5 text-sm font-semibold text-[#5e4b6c] sm:text-[15px]">{reward ? `${prizeTier.name} · Guardado en tu colección` : step ? 'Vuelve a pulsar la caja para abrirla.' : finish ? 'Haz doble clic o pulsa la caja dos veces.' : 'La caja se desbloquea cuando acaba el tiempo.'}</p>
+            <h2 className="font-display text-[22px] leading-tight font-extrabold tracking-tight text-[#443053] sm:text-[25px]">{reward ? rewardName : t(step ? 'oneTap' : finish ? 'timeToOpen' : urgent ? 'almost' : 'whatsInside')}</h2>
+            <p className="mt-1.5 text-sm font-semibold text-[#5e4b6c] sm:text-[15px]">{reward ? `${rarityName(rank)} · ${t('saved')}` : t(step ? 'tapAgain' : finish ? 'doubleTap' : 'unlocks')}</p>
           </div>
-          {notice && <div role="alert" className="absolute inset-x-3 top-1/2 z-20 -translate-y-1/2 rounded-2xl border-2 border-[#b96757] bg-[#fff1eb] px-4 py-5 text-center text-[#7c3027] shadow-lg"><p className="font-display text-2xl font-extrabold sm:text-3xl">{notice}</p><p className="mt-1 font-semibold">Bajemos la voz para volver a la calma.</p></div>}
+          {notice && <div role="alert" className="absolute inset-x-3 top-1/2 z-20 -translate-y-1/2 rounded-2xl border-2 border-[#b96757] bg-[#fff1eb] px-4 py-5 text-center text-[#7c3027] shadow-lg"><p className="font-display text-2xl font-extrabold sm:text-3xl">{t(notice)}</p><p className="mt-1 font-semibold">{t('quietPlease')}</p></div>}
         </section>
 
-        <section aria-label="Temporizador del aula" className={`${projection ? 'mx-auto w-full max-w-md px-3 text-center' : `${card} p-4 sm:p-6`} flex min-w-0 flex-col`}>
-          {!projection && <div className="flex items-center gap-3"><div className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#eee7f7] text-[#704b91]"><Icon name="clock" size={22}/></div><div><h2 className="font-display text-[21px] leading-tight font-extrabold tracking-tight">Temporizador</h2><p className="text-sm font-semibold text-[#6e6076]">Tiempo de calma</p></div></div>}
+        <section aria-label={t('classTimer')} className={`${projection ? 'mx-auto w-full max-w-md px-3 text-center' : `${card} p-4 sm:p-6`} flex min-w-0 flex-col`}>
+          {!projection && <div className="flex items-center gap-3"><div className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#eee7f7] text-[#704b91]"><Icon name="clock" size={22}/></div><div><h2 className="font-display text-[21px] leading-tight font-extrabold tracking-tight">{t('timer')}</h2><p className="text-sm font-semibold text-[#6e6076]">{t('calmTime')}</p></div></div>}
           <div className={`${projection ? 'py-1' : 'mt-4 rounded-[20px] border border-[#eee7f1] bg-[#faf7fc] p-3 sm:p-4'} ${urgent ? 'text-[#226347] motion-safe:animate-[green-pulse_1s_ease-in-out_infinite]' : ''}`}>
             <div className="flex items-center justify-center gap-2 sm:gap-3">
               <div className="min-w-0 text-center">
-                <div role="timer" aria-label={`Tiempo restante ${Math.floor(seconds / 60)} minutos ${seconds % 60} segundos`} className={`font-display font-extrabold leading-none tracking-[-.07em] whitespace-nowrap tabular-nums ${projection ? 'text-[clamp(3rem,7vw,7rem)]' : 'text-[clamp(2.65rem,9vw,4.4rem)]'}`}>{digits}</div>
-                {!finish && <button className="min-h-11 rounded-lg px-2 text-sm font-extrabold text-[#60447d] underline decoration-[#9b7db4] underline-offset-4 hover:bg-white/60" onClick={editTime}>Editar minutos</button>}
+                <div role="timer" aria-label={`${t('remaining')}: ${formatTimer(language, seconds)}`} className={`font-display font-extrabold leading-none tracking-[-.07em] whitespace-nowrap tabular-nums ${projection ? 'text-[clamp(3rem,7vw,7rem)]' : 'text-[clamp(2.65rem,9vw,4.4rem)]'}`}>{digits}</div>
+                {!finish && <button className="min-h-11 rounded-lg px-2 text-sm font-extrabold text-[#60447d] underline decoration-[#9b7db4] underline-offset-4 hover:bg-white/60" onClick={editTime}>{t('editMinutes')}</button>}
               </div>
               {!projection && <div className="ml-2 flex flex-col gap-1">
-                <button className={`${softButton} w-11 px-0`} aria-label="Añadir 30 segundos" title="Añadir 30 segundos" disabled={finish || duration >= 7200} onClick={() => adjust(30)}><Icon name="plus" size={17}/></button>
-                <button className={`${softButton} w-11 px-0`} aria-label="Restar 30 segundos" title="Restar 30 segundos" disabled={finish || duration <= 30} onClick={() => adjust(-30)}><Icon name="minus" size={17}/></button>
+                <button className={`${softButton} w-11 px-0`} aria-label={t('add30')} title={t('add30')} disabled={finish || duration >= 7200} onClick={() => adjust(30)}><Icon name="plus" size={17}/></button>
+                <button className={`${softButton} w-11 px-0`} aria-label={t('subtract30')} title={t('subtract30')} disabled={finish || duration <= 30} onClick={() => adjust(-30)}><Icon name="minus" size={17}/></button>
               </div>}
             </div>
-            {!projection && <div className="mt-3 px-1"><div className="h-2 overflow-hidden rounded-full bg-[#e9e0f0]"><div style={{ width: `${progress}%` }} className="h-full rounded-full bg-[#aa8ac9] transition-[width] duration-300"/></div><div className="mt-2 flex justify-between gap-2 text-sm font-bold text-[#65536f]"><span>{finish ? 'Reto completado' : 'Tiempo restante'}</span><span>{progress}%</span></div></div>}
+            {!projection && <div className="mt-3 px-1"><div className="h-2 overflow-hidden rounded-full bg-[#e9e0f0]"><div style={{ width: `${progress}%` }} className="h-full rounded-full bg-[#aa8ac9] transition-[width] duration-300"/></div><div className="mt-2 flex justify-between gap-2 text-sm font-bold text-[#65536f]"><span>{t(finish ? 'completed' : 'remaining')}</span><span>{progress}%</span></div></div>}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            {(!finish || reward) && <button className={`${primary} flex-1 whitespace-nowrap`} onClick={reward ? reset : toggleTimer}><Icon name={running ? 'pause' : 'play'} size={17}/>{reward ? 'Preparar siguiente caja' : running ? 'Pausar' : seconds === duration ? 'Iniciar' : 'Continuar'}</button>}
-            {finish && !reward && <button className={`${primary} flex-1`} onClick={strike}><Icon name="gift" size={17}/>{step ? 'Segundo golpe' : 'Primer golpe'}</button>}
-            <button className={softButton} onClick={() => setModal('reset')}><Icon name="reset" size={17}/> Reiniciar</button>
-            {!finish && <button className={`${softButton} grow`} onClick={addExtraTime} aria-label="Añadir un minuto extra a esta ronda"><Icon name="plus" size={17}/> 1 min extra</button>}
+            {(!finish || reward) && <button className={`${primary} flex-1 whitespace-nowrap`} onClick={reward ? reset : toggleTimer}><Icon name={running ? 'pause' : 'play'} size={17}/>{t(reward ? 'nextBox' : running ? 'pause' : seconds === duration ? 'start' : 'resume')}</button>}
+            {finish && !reward && <button className={`${primary} flex-1`} onClick={strike}><Icon name="gift" size={17}/>{t(step ? 'secondTap' : 'firstTap')}</button>}
+            <button className={softButton} onClick={() => setModal('reset')}><Icon name="reset" size={17}/> {t('reset')}</button>
+            {!finish && <button className={`${softButton} grow`} onClick={addExtraTime} aria-label={t('addExtraLabel')}><Icon name="plus" size={17}/> {t('extraMinute')}</button>}
           </div>
           {!projection && <div className="mt-auto pt-4">
-            <button onClick={() => setModal('settings')} className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-[#e7eee8] bg-[#f2f7f2] px-3 text-left text-sm font-extrabold text-[#355f50] hover:bg-[#e8f2eb]"><Icon name={mic ? 'mic' : 'noMic'} size={17}/>{mic ? 'Micrófono activo' : 'Modo manual · Sin micrófono'}<span className="ml-auto"><Icon name="arrow" size={15}/></span></button>
-            {mic && prefs.meter && <div className="mt-3"><p className="mb-1 text-sm font-semibold">Volumen actual: {volume}%</p>{volumeBar}</div>}
+            <button onClick={() => setModal('settings')} className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-[#e7eee8] bg-[#f2f7f2] px-3 text-left text-sm font-extrabold text-[#355f50] hover:bg-[#e8f2eb]"><Icon name={mic ? 'mic' : 'noMic'} size={17}/>{t(mic ? 'micActive' : 'manual')}<span className="ml-auto"><Icon name="arrow" size={15}/></span></button>
+            {mic && prefs.meter && <div className="mt-3"><p className="mb-1 text-sm font-semibold">{t('currentVolume')}: {volume}%</p>{volumeBar}</div>}
           </div>}
-          {projection && mic && prefs.meter && <div className="mt-3"><p className="mb-1 text-sm font-semibold">Volumen actual: {volume}%</p>{volumeBar}</div>}
+          {projection && mic && prefs.meter && <div className="mt-3"><p className="mb-1 text-sm font-semibold">{t('currentVolume')}: {volume}%</p>{volumeBar}</div>}
         </section>
       </div>
 
       {!projection && <>
-        <section aria-label="Rarezas" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-[#ece4ef] bg-[#fffdfb] px-4 py-3 sm:px-5"><span className="inline-flex items-center gap-2 text-sm font-extrabold text-[#59436b]"><Icon name="spark" size={17}/> Rarezas</span>
-          {rarities.map(r => <span key={r.name} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: r.bg, color: r.color }}><span aria-hidden="true" className="mr-1.5">{r.icon}</span>{r.name} <span className="ml-1">{r.count}</span></span>)}
+        <section aria-label={t('rarities')} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-[#ece4ef] bg-[#fffdfb] px-4 py-3 sm:px-5"><span className="inline-flex items-center gap-2 text-sm font-extrabold text-[#59436b]"><Icon name="spark" size={17}/> {t('rarities')}</span>
+          {rarities.map((r, i) => <span key={r.name} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: r.bg, color: r.color }}><span aria-hidden="true" className="mr-1.5">{r.icon}</span>{rarityName(i)} <span className="ml-1">{r.count}</span></span>)}
         </section>
 
         <section aria-labelledby="choose-title" className={`${card} mt-5 flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6`}>
-          <div><h2 id="choose-title" className="font-display text-xl font-extrabold">¿Qué colección quieres abrir?</h2><div className="mt-3"><CollectionChoice selected={prefs.active} onChoose={i => change('active', i)}/></div></div>
-          <button className={softButton} onClick={() => navigate('library')}><Icon name="grid" size={17}/> Ver mi colección <Icon name="arrow" size={15}/></button>
+          <div><h2 id="choose-title" className="font-display text-xl font-extrabold">{t('chooseCollection')}</h2><div className="mt-3"><CollectionChoice selected={prefs.active} onChoose={i => change('active', i)} language={language} t={t}/></div></div>
+          <button className={softButton} onClick={() => navigate('library')}><Icon name="grid" size={17}/> {t('viewMyCollection')} <Icon name="arrow" size={15}/></button>
         </section>
       </>}
     </main> : <main className="mx-auto max-w-[1320px] px-4 pt-8 pb-9 sm:px-8">
-      <div className="flex flex-wrap justify-between gap-2"><button className={softButton} onClick={() => navigate('class')}><Icon name="back" size={17}/> {projection ? 'Volver a la pantalla grande' : 'Volver al aula'}</button>{projection && <button className={softButton} onClick={() => setProjection(false)}><Icon name="shrink" size={17}/> Salir del modo grande</button>}</div>
+      <div className="flex flex-wrap justify-between gap-2"><button className={softButton} onClick={() => navigate('class')}><Icon name="back" size={17}/> {t(projection ? 'backProjection' : 'backClassroom')}</button>{projection && <button className={softButton} onClick={() => setProjection(false)}><Icon name="shrink" size={17}/> {t('exitProjection')}</button>}</div>
       <div className="mt-5 rounded-[28px] border border-[#e5d9ee] p-5 sm:p-8" style={{ background: stageBackground }}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> Álbum de sorpresas</p>
-          <h1 ref={library} tabIndex={-1} className="font-display text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">Mi vitrina</h1>
-          <p className="mt-2 text-base font-semibold text-[#5e4b6c]">{totalOwned ? 'Pulsa un personaje descubierto para verlo saltar.' : 'Las figuras son un secreto hasta que las encuentres en una caja.'}</p></div>
-          <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#654687]">{totalOwned} / 60 en total</span><a className={softButton} href="#jardin"><Icon name="landscape" size={17}/> Ir al jardín</a></div>
+          <div><p className="mb-2 flex items-center gap-2 text-sm font-extrabold tracking-[.13em] text-[#72508f] uppercase"><Icon name="spark" size={15}/> {t('surpriseAlbum')}</p>
+          <h1 ref={library} tabIndex={-1} className="font-display text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">{t('showcase')}</h1>
+          <p className="mt-2 text-base font-semibold text-[#5e4b6c]">{t(totalOwned ? 'showcaseHelp' : 'showcaseEmpty')}</p></div>
+          <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#654687]">{totalOwned} / 60 {t('total')}</span><a className={softButton} href="#jardin"><Icon name="landscape" size={17}/> {t('goGarden')}</a></div>
         </div>
       </div>
-      <section className={`${card} mt-5 p-4 sm:p-6`} aria-label="Estantes de la vitrina">
+      <section className={`${card} mt-5 p-4 sm:p-6`} aria-label={t('shelves')}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CollectionChoice selected={shelf} onChoose={setShelf}/>
-          <span aria-live="polite" className="rounded-full bg-[#f1e9f7] px-3 py-2 text-sm font-extrabold text-[#654687]">{ownedHere} / 20 encontrados</span>
+          <CollectionChoice selected={shelf} onChoose={setShelf} language={language} t={t}/>
+          <span aria-live="polite" className="rounded-full bg-[#f1e9f7] px-3 py-2 text-sm font-extrabold text-[#654687]">{ownedHere} / 20 {t('found')}</span>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-x-2.5 gap-y-5 rounded-2xl border border-[#e8dcef] bg-[#f6f0f8] p-3 sm:grid-cols-4 sm:gap-x-3 sm:p-4 lg:grid-cols-5">
-          {collections[shelf].characters.map((name, index) => <div key={`${shelf}-${index}`} className="grid min-w-0 border-b-[5px] border-[#c9acd4] shadow-[0_5px_0_#e8dcec]"><ShelfPrize collection={shelf} index={index} name={name} count={prefs.owned[prizeKey(shelf, index)] ?? 0}/></div>)}
+          {localized[shelf].characters.map((name, index) => <div key={`${shelf}-${index}`} className="grid min-w-0 border-b-[5px] border-[#c9acd4] shadow-[0_5px_0_#e8dcec]"><ShelfPrize collection={shelf} index={index} name={name} count={prefs.owned[prizeKey(shelf, index)] ?? 0} language={language} t={t}/></div>)}
         </div>
       </section>
-      <Garden owned={prefs.owned} park={prefs.park} onMove={moveFigure}/>
-      <footer className="mt-6 text-center text-sm font-semibold text-[#65566e]">Caja Calma · Tu colección se guarda en este navegador.</footer>
+      <Garden owned={prefs.owned} park={prefs.park} onMove={moveFigure} language={language} t={t}/>
+      <footer className="mt-6 text-center text-sm font-semibold text-[#65566e]">{t('stored')}</footer>
     </main>}
 
     <dialog ref={dialog} onCancel={e => { e.preventDefault(); if (modal === 'reveal') leaveReveal('class'); else setModal(null) }} className={`m-auto max-h-[calc(100dvh_-_2rem)] overflow-auto border text-[#30233c] backdrop:bg-[#2a193d80] ${modal === 'reveal' ? 'h-[100dvh] max-h-none w-full max-w-none border-0 bg-[#201333]' : 'w-[calc(100%_-_2rem)] max-w-[540px] rounded-[26px] border-[#eee4f4] bg-white p-5 shadow-2xl sm:p-7'}`} aria-labelledby="dialog-title">
       {modal === 'settings' && <>
-        <div className="mb-4 flex items-center justify-between gap-2"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">Ajustes del aula</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label="Cerrar ajustes"><Icon name="close"/></button></div>
+        <div className="mb-4 flex items-center justify-between gap-2"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">{t('classroomSettings')}</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label={t('closeSettings')}><Icon name="close"/></button></div>
         <div className="space-y-5">
           <section className="rounded-2xl border border-[#eae1ef] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-lg font-extrabold">Medidor de ruido</h3><button className={softButton} disabled={micBusy} onClick={() => void toggleMic()}><Icon name={mic ? 'mic' : 'noMic'} size={17}/>{micBusy ? 'Solicitando permiso…' : mic ? 'Desactivar' : 'Activar micrófono'}</button></div>
-            <p className="mt-2 text-sm text-[#604e6b]">Pulsa Activar micrófono y permite el acceso cuando te lo pida el navegador. El medidor usa el sonido real del aula, sin grabarlo ni reproducirlo. El límite del modo seleccionado es {threshold}%.</p>
-            {micError && <p role="alert" className="mt-2 text-sm font-bold text-[#8b382b]">{micError}</p>}
-            <label className="mt-2 flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={prefs.meter} onChange={e => change('meter', e.target.checked)} className="size-5 accent-[#67498a]"/>Mostrar en pantalla</label>
-            <p className="mb-2 text-sm font-bold">{mic ? `Volumen actual: ${volume}%` : 'Volumen actual: sin micrófono'}</p>{volumeBar}
-            <div className="mt-4 grid gap-2 sm:grid-cols-3">{presets.map((item, i) => <button key={item.name} className={`min-h-11 rounded-xl border px-2 py-2 text-sm ${i === prefs.preset ? 'border-[#cdb5e0] bg-[#efe6f8]' : 'border-[#eae1ef] bg-white'}`} onClick={() => change('preset', i)} aria-pressed={prefs.preset === i}><strong className="block">{item.name}</strong>{item.help}</button>)}</div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-sm font-extrabold">Calibración</h4><p className="text-sm text-[#604e6b]">{calibrating ? 'Mantén el aula en calma durante 2 segundos.' : 'Ajusta el medidor al ruido de fondo del aula.'}</p></div><button className={softButton} disabled={!mic || calibrating} onClick={() => void calibrate()}>{calibrating ? 'Calibrando…' : 'Calibrar'}</button></div>
-            <label className="mt-4 block text-sm font-extrabold">Cuando hay demasiado ruido<select className="mt-1 block min-h-11 w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-2 text-sm font-semibold" value={prefs.penalty} onChange={e => change('penalty', e.target.value as Preferences['penalty'])}><option value="add">Añadir 1 minuto y mostrar aviso</option><option value="reset">Reiniciar el tiempo y mostrar aviso</option></select></label>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-lg font-extrabold">{t('meter')}</h3><button className={softButton} disabled={micBusy} onClick={() => void toggleMic()}><Icon name={mic ? 'mic' : 'noMic'} size={17}/>{t(micBusy ? 'requesting' : mic ? 'deactivate' : 'activateMic')}</button></div>
+            <p className="mt-2 text-sm text-[#604e6b]">{t('micHelp')} {t('selectedLimit')} {threshold}%.</p>
+            {micError && <p role="alert" className="mt-2 text-sm font-bold text-[#8b382b]">{t(micError)}</p>}
+            <label className="mt-2 flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={prefs.meter} onChange={e => change('meter', e.target.checked)} className="size-5 accent-[#67498a]"/>{t('showMeter')}</label>
+            <p className="mb-2 text-sm font-bold">{t('currentVolume')}: {mic ? `${volume}%` : t('noMic')}</p>{volumeBar}
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">{(language === 'en' ? englishPresets : presets).map((item, i) => <button key={presets[i].limit} className={`min-h-11 rounded-xl border px-2 py-2 text-sm ${i === prefs.preset ? 'border-[#cdb5e0] bg-[#efe6f8]' : 'border-[#eae1ef] bg-white'}`} onClick={() => change('preset', i)} aria-pressed={prefs.preset === i}><strong className="block">{item.name}</strong>{item.help}</button>)}</div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-sm font-extrabold">{t('calibration')}</h4><p className="text-sm text-[#604e6b]">{t(calibrating ? 'calibratingHelp' : 'calibrationHelp')}</p></div><button className={softButton} disabled={!mic || calibrating} onClick={() => void calibrate()}>{t(calibrating ? 'calibrating' : 'calibrate')}</button></div>
+            <label className="mt-4 block text-sm font-extrabold">{t('tooLoud')}<select className="mt-1 block min-h-11 w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-2 text-sm font-semibold" value={prefs.penalty} onChange={e => change('penalty', e.target.value as Preferences['penalty'])}><option value="add">{t('addWarning')}</option><option value="reset">{t('resetWarning')}</option></select></label>
           </section>
-          <section><h3 className="font-display text-lg font-extrabold">Fondo de pantalla</h3>{bgChoices}</section>
-          <label className="flex min-h-11 items-center gap-2 font-bold"><input type="checkbox" checked={prefs.muted} onChange={e => change('muted', e.target.checked)} className="size-5 accent-[#67498a]"/>Silenciar efectos de sonido</label>
+          <section><h3 className="font-display text-lg font-extrabold">{t('background')}</h3>{bgChoices}</section>
+          <label className="flex min-h-11 items-center gap-2 font-bold"><input type="checkbox" checked={prefs.muted} onChange={e => change('muted', e.target.checked)} className="size-5 accent-[#67498a]"/>{t('mute')}</label>
           <section className="rounded-2xl border border-[#ead2cc] bg-[#fff8f5] p-4">
-            <h3 className="font-display text-lg font-extrabold text-[#7c3027]">Empezar la colección de cero</h3>
-            <p className="mt-1 text-sm text-[#674a53]">Borra los personajes, los repetidos y sus posiciones en el jardín en este navegador.</p>
-            <button className={`${softButton} mt-3 text-[#7c3027]`} onClick={() => setModal('clear')}>Reiniciar colección</button>
+            <h3 className="font-display text-lg font-extrabold text-[#7c3027]">{t('clearTitle')}</h3>
+            <p className="mt-1 text-sm text-[#674a53]">{t('clearHelp')}</p>
+            <button className={`${softButton} mt-3 text-[#7c3027]`} onClick={() => setModal('clear')}>{t('clearCollection')}</button>
           </section>
         </div>
       </>}
       {modal === 'background' && <>
-        <div className="flex items-center justify-between gap-3"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">Fondo de pantalla</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label="Cerrar fondos"><Icon name="close"/></button></div>
+        <div className="flex items-center justify-between gap-3"><h2 id="dialog-title" className="font-display text-2xl font-extrabold">{t('background')}</h2><button className={`${softButton} w-11 px-0`} onClick={() => setModal(null)} aria-label={t('closeBackground')}><Icon name="close"/></button></div>
         <div aria-hidden="true" className="mt-3 h-25 overflow-hidden rounded-2xl border border-[#e5d9ee]" style={{ background: stageBackground }}><BoxArt ready={false} cracked={false} sad={false} bamboo={prefs.active === 0} blue={prefs.active === 2}/></div>
         {bgChoices}
       </>}
       {modal === 'time' && <form onSubmit={e => { e.preventDefault(); applyTime() }}>
-        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">Editar tiempo del reto</h2>
-        <p id="time-help" className="mt-2 text-sm text-[#604e6b]">El nuevo tiempo reemplaza al restante. Puedes poner 0,5 para 30 segundos.</p>
-        <label className="mt-4 block text-sm font-extrabold">Minutos<input autoFocus type="number" inputMode="decimal" min=".5" max="120" step="any" required aria-describedby="time-help" value={minutes} onChange={e => setMinutes(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-3 text-base"/></label>
-        <div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" className={softButton} onClick={() => setModal(null)}>Cancelar</button><button className={primary} type="submit" disabled={finish}>Aplicar tiempo</button></div>
+        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{t('editChallenge')}</h2>
+        <p id="time-help" className="mt-2 text-sm text-[#604e6b]">{t('editHelp')}</p>
+        <label className="mt-4 block text-sm font-extrabold">{t('minutes')}<input autoFocus type="number" inputMode="decimal" min=".5" max="120" step="any" required aria-describedby="time-help" value={minutes} onChange={e => setMinutes(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-[#e4daec] bg-[#faf7fc] px-3 text-base"/></label>
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" className={softButton} onClick={() => setModal(null)}>{t('cancel')}</button><button className={primary} type="submit" disabled={finish}>{t('apply')}</button></div>
       </form>}
       {(modal === 'reset' || modal === 'confirm') && <>
-        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{modal === 'reset' ? '¿Reiniciar el temporizador?' : 'Confirma el reinicio'}</h2>
-        <p className="mt-2 text-[#604e6b]">{modal === 'reset' ? 'Se perderá el progreso de esta ronda. Tu colección no cambia.' : 'El temporizador volverá al tiempo configurado y quedará en pausa.'}</p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2"><button data-safe-action className={softButton} onClick={() => setModal(null)}>Cancelar</button><button className={primary} onClick={() => modal === 'reset' ? setModal('confirm') : reset()}>{modal === 'reset' ? 'Continuar' : 'Sí, reiniciar'}</button></div>
+        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{t(modal === 'reset' ? 'resetQuestion' : 'confirmReset')}</h2>
+        <p className="mt-2 text-[#604e6b]">{t(modal === 'reset' ? 'resetHelp' : 'confirmResetHelp')}</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button data-safe-action className={softButton} onClick={() => setModal(null)}>{t('cancel')}</button><button className={primary} onClick={() => modal === 'reset' ? setModal('confirm') : reset()}>{t(modal === 'reset' ? 'continue' : 'yesReset')}</button></div>
       </>}
       {(modal === 'clear' || modal === 'clear-confirm') && <>
-        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{modal === 'clear' ? '¿Empezar desde cero?' : '¿Borrar la colección definitivamente?'}</h2>
-        <p className="mt-2 text-[#604e6b]">{modal === 'clear' ? 'Se eliminarán los personajes de las tres colecciones y todas las figuras del jardín.' : 'No se puede deshacer. El temporizador y los demás ajustes no cambiarán.'}</p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2"><button data-safe-action className={softButton} onClick={() => setModal('settings')}>Cancelar</button><button className="min-h-11 rounded-xl bg-[#8b3c33] px-4 font-extrabold text-white hover:bg-[#74322d]" onClick={() => {
+        <h2 id="dialog-title" className="font-display text-2xl font-extrabold">{t(modal === 'clear' ? 'clearQuestion' : 'confirmClear')}</h2>
+        <p className="mt-2 text-[#604e6b]">{t(modal === 'clear' ? 'clearQuestionHelp' : 'confirmClearHelp')}</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button data-safe-action className={softButton} onClick={() => setModal('settings')}>{t('cancel')}</button><button className="min-h-11 rounded-xl bg-[#8b3c33] px-4 font-extrabold text-white hover:bg-[#74322d]" onClick={() => {
           if (modal === 'clear') { setModal('clear-confirm'); return }
           setPrefs(p => ({ ...p, owned: {}, park: {} })); setReward(null); setStep(0); setModal('settings')
-        }}>{modal === 'clear' ? 'Continuar' : 'Sí, borrar todo'}</button></div>
+        }}>{t(modal === 'clear' ? 'continue' : 'yesClear')}</button></div>
       </>}
       {modal === 'reveal' && reward && <div className="relative isolate grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8 text-center text-white">
         <RevealBackdrop rank={rank}/>
@@ -719,16 +717,16 @@ export default function App() {
         {rank >= 2 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">{Array.from({ length: rank === 3 ? 30 : 16 }, (_, i) => <span key={i} className="absolute animate-[star-rise_3.6s_ease-in-out_both]" style={{ left: `${(i * 31 + 7) % 100}%`, top: `${(i * 23 + 15) % 100}%`, animationDelay: `${.65 + (i % 11) * .065}s`, color: revealPalettes[rank].lights[i % 3] }}>✦</span>)}</div>}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">{Array.from({ length: [12, 24, 42, 66][rank] }, (_, i) => <span className="absolute top-[45%] left-1/2 motion-safe:animate-[firework_1.45s_ease-out_both] motion-reduce:hidden" key={i} style={{ animationDelay: `${.52 + i % 8 * .065}s`, rotate: `${i * 137.5}deg`, fontSize: `${12 + i % 5 * (4 + rank * 2)}px`, color: ['#fff4d8','#ffd58d','#efbaf6','#c9f8ef','#99caff','#ff9cb9'][i % (2 + rank + Number(rank === 3))] }}>{i % 3 ? '✦' : '◆'}</span>)}</div>
         <div className="relative z-10 flex w-full max-w-xl flex-col items-center motion-safe:animate-[arrive_.75s_.62s_both]">
-          <span className="rounded-full border border-white/50 bg-[#201333] px-4 py-2 text-sm font-extrabold tracking-[.18em] uppercase" style={{ color: prizeTier.bg }}>{prizeTier.icon} {prizeTier.name}</span>
+          <span className="rounded-full border border-white/50 bg-[#201333] px-4 py-2 text-sm font-extrabold tracking-[.18em] uppercase" style={{ color: prizeTier.bg }}>{prizeTier.icon} {rarityName(rank)}</span>
           <div className="relative h-[clamp(11rem,42vh,24rem)] w-full max-w-[470px]">
             <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-white/30 motion-safe:animate-[halo_2.25s_ease-in-out_2]" style={{ background: `radial-gradient(ellipse, ${revealPalettes[rank].lights[0]}66, transparent 70%)` }}/>
             <PrizeArt collection={reward.collection} index={reward.index} dance/>
           </div>
-          <h2 id="dialog-title" className="font-display text-4xl font-extrabold tracking-tight [text-shadow:0_2px_12px_#211432] sm:text-6xl">{collections[reward.collection].characters[reward.index]}</h2>
-          <p className="mt-3 rounded-full bg-[#201333] px-3 py-1.5 text-base font-semibold">{reward.count > 1 ? `×${reward.count} en tu colección` : '¡Nuevo personaje en tu colección!'}</p>
+          <h2 id="dialog-title" className="font-display text-4xl font-extrabold tracking-tight [text-shadow:0_2px_12px_#211432] sm:text-6xl">{rewardName}</h2>
+          <p className="mt-3 rounded-full bg-[#201333] px-3 py-1.5 text-base font-semibold">{reward.count > 1 ? `×${reward.count} ${t('inCollection')}` : t('newFigure')}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <button className="flex min-h-12 items-center gap-2 rounded-xl border border-white/50 bg-[#201333] px-4 font-extrabold text-white hover:bg-[#3c285c]" onClick={() => leaveReveal('library')}><Icon name="grid" size={17}/> Ver colección</button>
-            <button className="min-h-12 rounded-xl bg-[#fff5e8] px-6 font-extrabold text-[#452957] hover:bg-white" onClick={() => leaveReveal('class')}>Listo</button>
+            <button className="flex min-h-12 items-center gap-2 rounded-xl border border-white/50 bg-[#201333] px-4 font-extrabold text-white hover:bg-[#3c285c]" onClick={() => leaveReveal('library')}><Icon name="grid" size={17}/> {t('viewCollection')}</button>
+            <button className="min-h-12 rounded-xl bg-[#fff5e8] px-6 font-extrabold text-[#452957] hover:bg-white" onClick={() => leaveReveal('class')}>{t('done')}</button>
           </div>
         </div>
       </div>}

@@ -14,13 +14,10 @@
   0%, 100% { transform: rotate(-4deg) translateY(1px); }
   50% { transform: rotate(4deg) translateY(-9px); }
 }
-@keyframes dance {
-  0%, 100% { transform: rotate(-4deg) translateY(0); }
-  25% { transform: rotate(5deg) translateY(-9px); }
-  50% { transform: rotate(3deg) translateY(0); }
-  75% { transform: rotate(-5deg) translateY(-7px); }
+@keyframes character-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+  50% { transform: translateY(-7%) rotate(1.5deg) scale(1.02); }
 }
-@keyframes wave { to { transform: rotate(-25deg); } }
 @keyframes curtain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes arrive {
   from { opacity: 0; transform: translateY(35px) scale(.77); }
